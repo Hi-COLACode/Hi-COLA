@@ -113,58 +113,7 @@ jobs:
         # metadata must be Root-Is-Purelib true with Tag py3-none-any, the
         # filename must use the -py3-none-any.whl delimiter, and no
         # compiled/native files (including versioned .so.N) may appear.
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          import glob, pathlib, zipfile
-
-          NATIVE_SUFFIXES = (".so", ".pyd", ".dll", ".dylib", ".exe", ".a", ".lib", ".o")
-
-          def check(name: str, whl: pathlib.Path) -> None:
-              print(f"[check] {name}: {whl.name}")
-              # Filename must use the -py3-none-any.whl delimiter, e.g.
-              # hicola_frontend-2.0.0-py3-none-any.whl.
-              assert name.endswith("-py3-none-any.whl"), \
-                  f"unexpected wheel filename: {name}"
-              zf = zipfile.ZipFile(whl)
-              names = zf.namelist()
-              wheel_meta = [n for n in names if n.endswith("WHEEL")]
-              assert len(wheel_meta) == 1, "missing WHEEL metadata"
-              meta = {
-                  line.split(":", 1)[0].strip(): line.split(":", 1)[1].strip()
-                  for line in zf.read(wheel_meta[0]).decode("utf-8").splitlines()
-                  if ":" in line
-              }
-              assert meta.get("Root-Is-Purelib") == "true", \
-                  f"wheel is not purelib: {meta.get('Root-Is-Purelib')}"
-              assert meta.get("Tag") == "py3-none-any", \
-                  f"wheel tag is not py3-none-any: {meta.get('Tag')}"
-              for n in names:
-                  lc = n.lower()
-                  for suffix in NATIVE_SUFFIXES:
-                      assert not lc.endswith(suffix), \
-                          f"compiled/native artifact found in {name}: {n}"
-                  # Versioned shared objects, e.g. libfoo.so.1 or libfoo.so.1.2
-                  # (a plain ".so" file is already rejected above).
-                  if ".so." in lc:
-                      raise AssertionError(
-                          f"versioned shared object found in {name}: {n}")
-              print(f"[check] {name}: OK ({len(names)} files)")
-
-          original = sorted(glob.glob("dist/*.whl"))
-          rebuilt = sorted(glob.glob("dist-sdist/*.whl"))
-          assert len(original) == 1, \
-              f"expected exactly one original wheel, got: {original}"
-          assert len(rebuilt) == 1, \
-              f"expected exactly one sdist-rebuilt wheel, got: {rebuilt}"
-          # The rebuilt wheel must have the SAME filename as the original.
-          assert pathlib.Path(original[0]).name == pathlib.Path(rebuilt[0]).name, \
-              f"filenames differ: {original[0]} vs {rebuilt[0]}"
-          check(pathlib.Path(original[0]).name, pathlib.Path(original[0]))
-          check(pathlib.Path(rebuilt[0]).name, pathlib.Path(rebuilt[0]))
-          print("wheel validation OK: both wheels are pure python, "
-                "same filename, no compiled binaries")
-          PY
+        run: python .github/scripts/check_wheels.py
 
       - name: Upload original artifacts (original wheel + sdist)
         uses: actions/upload-artifact@v4
@@ -186,8 +135,14 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
         python-version: ["3.10", "3.11", "3.12"]
     steps:
-      # No checkout: artifacts only, so the installed package cannot be
-      # shadowed by a source tree.
+      # Only .github/scripts is checked out, into ci-scripts/, so the
+      # installed package cannot be shadowed by a source tree.
+      - uses: actions/checkout@v7
+        with:
+          path: ci-scripts
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v7
         with:
@@ -215,43 +170,7 @@ jobs:
           PYTHONPATH: ""
           MPLBACKEND: Agg
           ARTIFACT_DIRECTORY: ${{ github.workspace }}/ci-artifacts
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          import os
-          from pathlib import Path
-          import subprocess
-          import sys
-          import textwrap
-
-          # The calculation runs in a fresh interpreter so it imports the
-          # installed wheel.
-          calculation = textwrap.dedent('''\
-          import os, pathlib, sys
-          assert os.environ.get("MPLBACKEND") == "Agg"
-          from HiCOLA.Frontend import expression_builder as eb
-          # Imported module must resolve beneath the active sys.prefix,
-          # i.e. it is the installed package, not a stray source copy.
-          prefix = pathlib.Path(sys.prefix).resolve()
-          pathlib.Path(eb.__file__).resolve().relative_to(prefix)
-          # Frontend symbolic calculation exercise:
-          # d/dX (X^3 * phi^2) == 3 X^2 phi^2
-          import sympy as sym
-          expr = eb.K_func(eb.X**3 * eb.phi**2, "X")
-          assert sym.expand(expr - 3*eb.X**2*eb.phi**2) == 0, \
-              "unexpected derivative: " + str(expr)
-          print("smoke OK:", eb.__file__)
-          ''')
-
-          artifact_directory = Path(os.environ['ARTIFACT_DIRECTORY']).resolve()
-          wheels = list((artifact_directory / 'original').glob('*.whl'))
-          if len(wheels) != 1:
-              raise RuntimeError(f'Expected one built wheel, found {wheels}')
-          subprocess.run([
-              sys.executable, '-m', 'pip', 'install', '--no-deps', str(wheels[0]),
-          ], check=True)
-          subprocess.run([sys.executable, '-c', calculation], check=True)
-          PY
+        run: python "$GITHUB_WORKSPACE/ci-scripts/.github/scripts/verify_installed_wheel.py"
 
   # TestPyPI publication.
   # - Runs only on push to the repository's current default branch, never on
@@ -352,34 +271,7 @@ jobs:
         run: |
           conda install --override-channels -c conda-forge -y conda-build
       - name: Use the tested source archive and version
-        run: |
-          python - <<'PY'
-          from email.parser import Parser
-          import hashlib
-          import os
-          from pathlib import Path
-          import zipfile
-          from packaging.version import Version
-
-          wheels = list(Path('dist').glob('*.whl'))
-          archives = list(Path('dist').glob('*.tar.gz'))
-          if len(wheels) != 1 or len(archives) != 1:
-              raise RuntimeError('Expected exactly one tested wheel and source archive')
-          with zipfile.ZipFile(wheels[0]) as wheel:
-              metadata = [name for name in wheel.namelist() if name.endswith('.dist-info/METADATA')]
-              if len(metadata) != 1:
-                  raise RuntimeError('Expected exactly one distribution metadata file')
-              version = str(Version(Parser().parsestr(wheel.read(metadata[0]).decode())['Version']))
-          archive = archives[0].resolve()
-          settings = {
-              'HICOLA_VERSION': version,
-              'HICOLA_SDIST_URL': archive.as_uri(),
-              'HICOLA_SDIST_SHA256': hashlib.sha256(archive.read_bytes()).hexdigest(),
-          }
-          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
-              for key, value in settings.items():
-                  stream.write(f'{key}={value}\n')
-          PY
+        run: python .github/scripts/conda_sdist_env.py
       - name: Build native conda package and run installed simulation
         run: |
           conda-build .github/conda --override-channels -c conda-forge --no-anaconda-upload --output-folder conda-dist
@@ -413,6 +305,11 @@ jobs:
       run:
         shell: bash -el {0}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - name: Download tested native conda packages
         uses: actions/download-artifact@v4
         with:
@@ -436,17 +333,4 @@ jobs:
           BINSTAR_API_TOKEN: ${{ secrets.ANACONDA_API_TOKEN }}
           ANACONDA_OWNER: ${{ vars.ANACONDA_OWNER }}
           ANACONDA_LABEL: test
-        run: |
-          set -euo pipefail
-          if [ -z "$BINSTAR_API_TOKEN" ]; then
-            echo 'Set the ANACONDA_API_TOKEN repository secret.'
-            exit 1
-          fi
-          # Artifact downloads may flatten the platform subdirectory.
-          shopt -s nullglob globstar
-          packages=(conda-dist/**/*.conda conda-dist/**/*.tar.bz2)
-          if [ "${#packages[@]}" -eq 0 ]; then
-            echo 'Expected tested native conda packages.'
-            exit 1
-          fi
-          anaconda upload --user "$ANACONDA_OWNER" --label "$ANACONDA_LABEL" --skip-existing "${packages[@]}"
+        run: bash .github/scripts/upload_conda.sh
