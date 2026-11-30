@@ -16,6 +16,11 @@ Hi-COLA is not hard-coded to solve specific Horndeski theories, but is designed 
 
 See the Documentation folder for guidance on how to install and use Hi-COLA. There you will find both a quickstart guide and a more detailed user manual. See [versioning and stability](Documentation/versioning.md) for which parts of Hi-COLA are stable and which are experimental.
 
+### Python frontend installation
+
+Install the frontend with `pip install hicola-frontend`; import it as `HiCOLA`.
+The pip wheel does not contain the compiled simulation backend.
+
 Also see [our paper introducing Hi-COLA](https://iopscience.iop.org/article/10.1088/1475-7516/2023/03/040) [(pre-print version)](https://arxiv.org/abs/2209.01666), where we detail the work gone into creating the first version of Hi-COLA. We encourage the community to use Hi-COLA for their own research, and request that you cite us as detailed in the user manual (a handy bibtex is also provided there).
 
 ### Licence
