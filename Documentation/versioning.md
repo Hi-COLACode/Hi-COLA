@@ -14,7 +14,7 @@ Packaged releases start at `2.0.0`, following the 2023 release `Hi-COLA_v1.0.0`
 
 | Tier | Contents | Guarantee |
 |------|----------|-----------|
-| **Stable** | Python frontend (`HiCOLA.Frontend`), the `hicola-frontend` pip package, the COLASolver backend in the `hi-cola` conda packages and native builds (`HICOLA_BUILD_NATIVE=1`), `HiCOLA.backend`, and the frontend and backend parameter-file formats | Breaking changes only in a MAJOR release. |
+| **Stable** | Python frontend (`HiCOLA.Frontend`), the `hicola-frontend` pip package, the COLASolver backend (`hi-cola-nbody`) in the `hi-cola` conda packages and native CMake builds, `HiCOLA.backend`, and the frontend and backend parameter-file formats | Breaking changes only in a MAJOR release. |
 | **Reference / legacy** | Bundled example datasets and the FML library's own example programs | Not a runtime dependency. Provided for reference and regression work only. |
 
 ## FML example data
