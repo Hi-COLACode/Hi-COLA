@@ -29,6 +29,8 @@ wheels = list((artifact_directory / 'original').glob('*.whl'))
 if len(wheels) != 1:
     raise RuntimeError(f'Expected one built wheel, found {wheels}')
 subprocess.run([
-    sys.executable, '-m', 'pip', 'install', '--no-deps', str(wheels[0]),
+    # Dependencies come from the wheel's metadata, as for a user install;
+    # --only-binary stops pip compiling them from source.
+    sys.executable, '-m', 'pip', 'install', '--only-binary', ':all:', str(wheels[0]),
 ], check=True)
 subprocess.run([sys.executable, '-c', calculation], check=True)
