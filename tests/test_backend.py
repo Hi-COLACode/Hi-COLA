@@ -21,7 +21,9 @@ class BackendTests(unittest.TestCase):
 
     def test_solver_found_on_path(self):
         with tempfile.TemporaryDirectory() as directory:
-            solver = Path(directory) / backend.EXECUTABLE_NAME
+            # Windows finds executables by their extension.
+            suffix = ".exe" if os.name == "nt" else ""
+            solver = Path(directory) / (backend.EXECUTABLE_NAME + suffix)
             solver.write_text("", encoding="utf-8")
             solver.chmod(0o755)
             environment = {k: v for k, v in os.environ.items() if k != "HICOLA_BACKEND_EXECUTABLE"}
