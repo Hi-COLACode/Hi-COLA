@@ -1,7 +1,9 @@
 # Build the native hi-cola conda package from the sdist on Linux and macOS, and
 # run a small simulation with the installed package.
+# Default-branch pushes upload the packages to the configured Anaconda.org
+# account's test label.
 
-name: Build conda packages
+name: Build and publish conda packages
 
 on:
   pull_request:
@@ -101,3 +103,57 @@ jobs:
             conda-dist/**/*.conda
             conda-dist/**/*.tar.bz2
           if-no-files-found: error
+
+  # Uploads the conda packages built above to the Anaconda.org test label.
+  # Configure repository variable ANACONDA_OWNER and repository secret
+  # ANACONDA_API_TOKEN. Keep that secret out of the conda-test environment
+  # so token rotation requires updating only the repository secret.
+  # Without an owner, this job remains disabled.
+  publish-conda:
+    name: Publish native conda packages
+    needs: conda-build
+    # Runs when a platform fails or gets no runner, to upload the packages that
+    # passed. Only packages that passed their tests are available to download.
+    if: >-
+      always() && needs.conda-build.result != 'skipped' &&
+      github.event_name == 'push' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      vars.ANACONDA_OWNER != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: conda-test
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Download tested native conda packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: conda-package-*
+          path: conda-dist
+          merge-multiple: true
+      - name: Set up conda
+        uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          activate-environment: conda-upload
+          python-version: ${{ env.BUILD_PYTHON }}
+          channels: conda-forge
+          channel-priority: strict
+      - name: Install upload client
+        run: |
+          conda install --override-channels -c conda-forge -y anaconda-client
+      - name: Upload native packages to Anaconda.org
+        env:
+          ANACONDA_CLIENT_FORCE_STANDALONE: '1'
+          BINSTAR_API_TOKEN: ${{ secrets.ANACONDA_API_TOKEN }}
+          ANACONDA_OWNER: ${{ vars.ANACONDA_OWNER }}
+          ANACONDA_LABEL: test
+        run: bash .github/scripts/upload_conda.sh

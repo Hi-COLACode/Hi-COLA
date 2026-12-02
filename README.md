@@ -19,7 +19,9 @@ See the Documentation folder for guidance on how to install and use Hi-COLA. The
 ### Python frontend installation
 
 Install the frontend with `pip install hicola-frontend`; import it as `HiCOLA`.
-The pip wheel does not contain the compiled simulation backend.
+The pip wheel does not contain the compiled simulation backend. Native conda
+packages are named `hi-cola` and include both components; install one or the
+other in an environment, not both.
 
 ### Python access to COLASolver
 
@@ -43,7 +45,8 @@ Building the solver from source requires CMake, a C++17 compiler, FFTW, GSL and
 Lua. `cmake -S . -B build && cmake --build build && cmake --install build`
 installs `hi-cola-nbody`, which `HiCOLA.backend` finds on `PATH`. Builds are
 serial by default. CMake's `HICOLA_USE_HEALPIX` option enables lightcone
-HEALPix density maps and requires HEALPix C++ (`healpix_cxx`). CMake's `HICOLA_USE_MPI` option additionally requires
+HEALPix density maps and requires HEALPix C++ (`healpix_cxx`); the conda package
+enables it. CMake's `HICOLA_USE_MPI` option additionally requires
 MPI and MPI-enabled FFTW. The Python frontend does not implement an N-body solver
 to substitute for a missing executable.
 
