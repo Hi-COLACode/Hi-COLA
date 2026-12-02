@@ -7,7 +7,7 @@ name = "hicola-frontend"
 license = "GPL-3.0-only"
 license-files = ["LICENSE"]
 dynamic = ["version"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26",
     "scipy>=1.11",
