@@ -59,3 +59,16 @@ jobs:
           files: coverage.xml
           disable_search: true
           fail_ci_if_error: ${{ env.CODECOV_TOKEN_AVAILABLE == 'true' }}
+
+  # Fixed name for branch protection; the job names above include Python versions.
+  unit-tests-ok:
+    name: Unit tests OK
+    needs: [unit-tests]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every job to succeed
+        run: |
+          echo "unit-tests: ${{ needs.unit-tests.result }}"
+          test "${{ needs.unit-tests.result }}" = success
