@@ -27,6 +27,12 @@ defaults:
   run:
     shell: bash
 
+# A new push to a pull request cancels that pull request's earlier run.
+# Other pull requests, branch pushes and release tags have their own groups.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     name: Build wheel and source archive
