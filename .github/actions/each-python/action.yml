@@ -1,0 +1,24 @@
+name: Run on each Python
+description: Run a command in a fresh environment for each tested Python version.
+
+inputs:
+  install:
+    description: Arguments for uv pip install. Empty installs only pip.
+    default: ''
+  run:
+    description: Shell command to run in each environment.
+    required: true
+  python-versions:
+    description: The Python versions tested by CI.
+    default: '3.11 3.12 3.13 3.14 3.15'
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v10.3.3
+    - shell: bash
+      env:
+        INSTALL: ${{ inputs.install }}
+        COMMAND: ${{ inputs.run }}
+        PYTHON_VERSIONS: ${{ inputs.python-versions }}
+      run: bash "$GITHUB_ACTION_PATH/each_python.sh"
