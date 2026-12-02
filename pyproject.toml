@@ -4,6 +4,18 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hicola-frontend"
+description = "Frontend for Hi-COLA: fast N-body simulations in reduced Horndeski gravity"
+# The PyPI page; unlike README.md it uses only absolute links.
+readme = "PYPI.md"
+authors = [{name = "Hi-COLA team", email = "team.hicola@gmail.com"}]
+keywords = ["cosmology", "N-body", "modified gravity", "Horndeski", "COLA"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "Topic :: Scientific/Engineering :: Physics",
+]
 license = "GPL-3.0-only"
 license-files = ["LICENSE"]
 dynamic = ["version"]
@@ -16,6 +28,11 @@ dependencies = [
     "configobj>=5.0",
     "pandas>=2.0",
 ]
+
+[project.urls]
+Repository = "https://github.com/Hi-COLACode/Hi-COLA"
+Issues = "https://github.com/Hi-COLACode/Hi-COLA/issues"
+Paper = "https://doi.org/10.1088/1475-7516/2023/03/040"
 
 [project.scripts]
 hicola_plot_pofk = "HiCOLA.Plotting.pofk:main"
