@@ -16,6 +16,11 @@ Hi-COLA is not hard-coded to solve specific Horndeski theories, but is designed 
 
 See the Documentation folder for guidance on how to install and use Hi-COLA. There you will find both a quickstart guide and a more detailed user manual. See [versioning and stability](Documentation/versioning.md) for which parts of Hi-COLA are stable and which are experimental.
 
+### Python frontend installation
+
+Install the frontend with `pip install hicola-frontend`; import it as `HiCOLA`.
+The pip wheel does not contain the compiled simulation backend.
+
 ### Python access to COLASolver
 
 The Python package is imported as `HiCOLA`. Standard pip builds contain the
