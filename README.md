@@ -16,6 +16,32 @@ Hi-COLA is not hard-coded to solve specific Horndeski theories, but is designed 
 
 See the Documentation folder for guidance on how to install and use Hi-COLA. There you will find both a quickstart guide and a more detailed user manual. See [versioning and stability](Documentation/versioning.md) for which parts of Hi-COLA are stable and which are experimental.
 
+### Python access to COLASolver
+
+The Python package is imported as `HiCOLA`. Standard pip builds contain the
+frontend; native builds also install the COLASolver executable. After generating
+the expansion and force tables, reference them in a backend Lua parameter file
+and launch the simulation from Python:
+
+```python
+from HiCOLA import backend
+
+backend.run("/path/to/run.lua", cwd="/path/to/simulation")
+```
+
+Relative paths inside the Lua file are resolved from `cwd`. Solver errors raise
+`subprocess.CalledProcessError`. `backend.is_available()` reports whether an
+executable is present. A separately compiled solver can be selected with
+`HICOLA_BACKEND_EXECUTABLE=/path/to/nbody`.
+
+Building the solver from source requires CMake, a C++17 compiler, FFTW, GSL and
+Lua. `cmake -S . -B build && cmake --build build && cmake --install build`
+installs `hi-cola-nbody`, which `HiCOLA.backend` finds on `PATH`. Builds are
+serial by default. CMake's `HICOLA_USE_HEALPIX` option enables lightcone
+HEALPix density maps and requires HEALPix C++ (`healpix_cxx`). CMake's `HICOLA_USE_MPI` option additionally requires
+MPI and MPI-enabled FFTW. The Python frontend does not implement an N-body solver
+to substitute for a missing executable.
+
 Also see [our paper introducing Hi-COLA](https://iopscience.iop.org/article/10.1088/1475-7516/2023/03/040) [(pre-print version)](https://arxiv.org/abs/2209.01666), where we detail the work gone into creating the first version of Hi-COLA. We encourage the community to use Hi-COLA for their own research, and request that you cite us as detailed in the user manual (a handy bibtex is also provided there).
 
 ### Licence
