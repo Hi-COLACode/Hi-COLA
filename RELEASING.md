@@ -15,11 +15,6 @@ release tag with `.devN`, where N counts commits since that tag (for example
 `2.0.1.dev3`). Default-branch pushes publish them to TestPyPI. Nothing needs
 changing after a release.
 
-Before the first release, development versions count from a `v2.0.0.dev0` tag
-on the default branch, giving `2.0.0.devN`. Push it once:
-`git tag v2.0.0.dev0 <commit> && git push upstream v2.0.0.dev0`. Tags of the
-form `vX.Y.Z.devN` set development numbering only and do not publish anything.
-
 Register Trusted Publishers separately on PyPI and TestPyPI for project
 `hicola-frontend`, GitHub owner `Hi-COLACode`, repository `Hi-COLA`, and workflow
 `pypi.yml`. Use the `pypi` environment on PyPI and `testpypi` on TestPyPI.
