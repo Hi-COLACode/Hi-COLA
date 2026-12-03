@@ -29,7 +29,7 @@ env:
 
 jobs:
   sdist:
-    name: Build source archive
+    name: Build conda source archive
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -110,7 +110,7 @@ jobs:
   # so token rotation requires updating only the repository secret.
   # Without an owner, this job remains disabled.
   publish-conda:
-    name: Publish native conda packages
+    name: Publish to Anaconda.org
     needs: conda-build
     # Runs when a platform fails or gets no runner, to upload the packages that
     # passed. Only packages that passed their tests are available to download.
