@@ -1,54 +1,35 @@
 # Hi-COLA
 
-[![Coverage](https://codecov.io/gh/Hi-COLACode/Hi-COLA/branch/Hi-COLA_public/graph/badge.svg)](https://codecov.io/gh/Hi-COLACode/Hi-COLA)
-
-<p align="left">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="logos/Hi-COLA-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="logos/Hi-COLA-light.png">
-    <img alt="Hi-COLA logo" src="logos/Hi-COLA-light.png" width="120">
-  </picture>
-</p>
+<table align="center">
+  <tr>
+    <td align="center">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="logos/Hi-COLA-dark.png">
+        <source media="(prefers-color-scheme: light)" srcset="logos/Hi-COLA-light.png">
+        <img alt="Hi-COLA logo" src="logos/Hi-COLA-light.png" width="160">
+      </picture>
+    </td>
+    <td align="left">
+      <a href="https://github.com/Hi-COLACode/Hi-COLA/blob/Hi-COLA_public/.github/workflows/unit-tests.yml"><img alt="Python" src="https://img.shields.io/badge/python-3.11%E2%80%933.15-blue"></a><br>
+      <a href="https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/unit-tests.yml"><img alt="Unit tests" src="https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/unit-tests.yml/badge.svg"></a><br>
+      <a href="https://codecov.io/gh/Hi-COLACode/Hi-COLA"><img alt="Coverage" src="https://codecov.io/gh/Hi-COLACode/Hi-COLA/branch/Hi-COLA_public/graph/badge.svg"></a><br>
+      <a href="https://pypi.org/project/hicola-frontend/"><img alt="PyPI" src="https://img.shields.io/pypi/v/hicola-frontend"></a><br>
+      <a href="https://anaconda.org/conda-forge/hi-cola"><img alt="Conda" src="https://img.shields.io/conda/vn/conda-forge/hi-cola"></a><br>
+      <a href="https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/documentation.yml"><img alt="Documentation" src="https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/documentation.yml/badge.svg"></a><br>
+      <a href="https://github.com/Hi-COLACode/Hi-COLA/tags"><img alt="Latest tag" src="https://img.shields.io/github/v/tag/Hi-COLACode/Hi-COLA?sort=semver&label=latest%20tag"></a>
+    </td>
+  </tr>
+</table>
 
 Hi-COLA is a package that runs fast, approximate N-body simulations of non-linear structure formation in reduced Horndeski gravity (Horndeski theories with luminal gravitational waves). 
 
 Hi-COLA is not hard-coded to solve specific Horndeski theories, but is designed to be generic with respect to the reduced Horndeski class. Given an input Lagrangian, Hi-COLA's frontend dynamically constructs the appropriate field equations and consistently solves for the cosmological background, linear growth, and screened fifth force of that theory. This is passed to the backend, an adaptation of the FML library, where a hybrid N-body simulation at significantly reduced computational and temporal cost compared to traditional N-body codes is run. By analysing the particle snapshots, one is able to study the formation of structure through statistics like the matter power spectrum.
 
-See the Documentation folder for guidance on how to install and use Hi-COLA. There you will find both a quickstart guide and a more detailed user manual. See [versioning and stability](Documentation/versioning.md) for which parts of Hi-COLA are stable and which are experimental.
+Start with the [documentation pages](Documentation/README.md): installation with pip or conda, a quickstart with example simulations, model and simulation configuration, outputs and plotting, and the [theory and equations](Documentation/theory.md).
 
-### Python frontend installation
+See [versioning and stability](Documentation/versioning.md) for which parts of Hi-COLA are stable.
 
-Install the frontend with `pip install hicola-frontend`; import it as `HiCOLA`.
-The pip wheel does not contain the compiled simulation backend. Native conda
-packages are named `hi-cola` and include both components; install one or the
-other in an environment, not both.
-
-### Python access to COLASolver
-
-The Python package is imported as `HiCOLA`. Standard pip builds contain the
-frontend; native builds also install the COLASolver executable. After generating
-the expansion and force tables, reference them in a backend Lua parameter file
-and launch the simulation from Python:
-
-```python
-from HiCOLA import backend
-
-backend.run("/path/to/run.lua", cwd="/path/to/simulation")
-```
-
-Relative paths inside the Lua file are resolved from `cwd`. Solver errors raise
-`subprocess.CalledProcessError`. `backend.is_available()` reports whether an
-executable is present. A separately compiled solver can be selected with
-`HICOLA_BACKEND_EXECUTABLE=/path/to/nbody`.
-
-Building the solver from source requires CMake, a C++17 compiler, FFTW, GSL and
-Lua. `cmake -S . -B build && cmake --build build && cmake --install build`
-installs `hi-cola-nbody`, which `HiCOLA.backend` finds on `PATH`. Builds are
-serial by default. CMake's `HICOLA_USE_HEALPIX` option enables lightcone
-HEALPix density maps and requires HEALPix C++ (`healpix_cxx`); the conda package
-enables it. CMake's `HICOLA_USE_MPI` option additionally requires
-MPI and MPI-enabled FFTW. The Python frontend does not implement an N-body solver
-to substitute for a missing executable.
+Install the Python frontend with `pip install hicola-frontend` and import it as `HiCOLA`. See [installation](Documentation/installation.md) for the compiled simulation backend.
 
 Also see [our paper introducing Hi-COLA](https://iopscience.iop.org/article/10.1088/1475-7516/2023/03/040) [(pre-print version)](https://arxiv.org/abs/2209.01666), where we detail the work gone into creating the first version of Hi-COLA. We encourage the community to use Hi-COLA for their own research, and request that you cite us as detailed in the user manual (a handy bibtex is also provided there).
 
