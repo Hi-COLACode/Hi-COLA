@@ -55,9 +55,12 @@ namespace FML {
 
 #ifdef USE_GSL
 
-            // We assume the EE2 datafile is in the same folder as this header with a .dat ending instead of .h
+            // An installed build sets EE2_DATAFILE to the installed data file. Otherwise we assume the
+            // EE2 datafile is in the same folder as this header with a .dat ending instead of .h
             // If this does not work with your compiler simply define path_to_ee2_datafile below
-#ifdef __FILE__  
+#if defined(EE2_DATAFILE)
+            std::string path_to_ee2_datafile = EE2_DATAFILE;
+#elif defined(__FILE__)
             std::string _temp_this_filepath = __FILE__;
             std::string _temp_this_filepath_no_ending = _temp_this_filepath.substr(0, _temp_this_filepath.size()-1);
             std::string path_to_ee2_datafile = _temp_this_filepath_no_ending + "dat";
