@@ -7,7 +7,7 @@ Hi-COLA is imported in Python as `HiCOLA` and is published under two package nam
 | `python -m pip install hicola-frontend` | Python frontend and [plotting tools](plotting.md). No N-body solver. |
 | `conda install -c conda-forge hi-cola` | The above plus the compiled COLASolver, ready to [run from Python](backend.md#run-the-simulation). |
 
-pip requires Python 3.11 or later and installs NumPy, SciPy, SymPy, Matplotlib, ConfigObj, and pandas. Conda packages are built for Linux and macOS; Windows has the pip package only. Development builds of the default branch are on a test label: `conda install -c hi-cola/label/test -c conda-forge hi-cola`. Install either `hicola-frontend` or `hi-cola` in an environment, not both.
+pip requires Python 3.11 or later and installs NumPy, SciPy, SymPy, Matplotlib, ConfigObj, and pandas. Conda packages are built for Linux and macOS; Windows has the pip package only. Development builds of the default branch are on a test label: `conda install -c hi-cola-team/label/test -c conda-forge hi-cola`. Install either `hicola-frontend` or `hi-cola` in an environment, not both.
 
 Check the installation:
 
