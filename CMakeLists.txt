@@ -47,4 +47,9 @@ if(HICOLA_USE_HEALPIX)
     target_link_libraries(hi-cola-nbody PRIVATE PkgConfig::HEALPIX OpenMP::OpenMP_CXX)
 endif()
 include(GNUInstallDirs)
+# The EuclidEmulator2 coefficients are installed beside the solver, which reads them from there.
+set(HICOLA_EE2_DATAFILE "${CMAKE_INSTALL_FULL_DATADIR}/hi-cola/EuclidEmulator2.dat")
+target_compile_definitions(hi-cola-nbody PRIVATE EE2_DATAFILE="${HICOLA_EE2_DATAFILE}")
 install(TARGETS hi-cola-nbody RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+install(FILES "${FML_ROOT}/Emulator/EuclidEmulator2.dat"
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/hi-cola")
