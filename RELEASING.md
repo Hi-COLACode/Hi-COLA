@@ -27,9 +27,10 @@ Python dependencies in `pyproject.toml` with the same minimum versions, so updat
 both together.
 
 In the GitHub repository,
-set the `ANACONDA_OWNER` repository Actions variable and create the `conda-test`
+set the `ANACONDA_OWNER` repository Actions variable to the `hi-cola-team`
+Anaconda.org organisation and create the `conda-test`
 environment for deployment rules. Store `ANACONDA_API_TOKEN`, with upload
-access to that account, only as a repository Actions secret under Settings →
+access to that organisation, only as a repository Actions secret under Settings →
 Secrets and variables → Actions → Secrets. Do not define the same secret in that
 environment: environment secrets override repository secrets. When the token
 expires, create a replacement in Anaconda.org and update this one repository
@@ -41,7 +42,7 @@ not build or upload conda packages in this workflow. Without `ANACONDA_OWNER`,
 the upload is skipped. Development packages can be installed with:
 
 ```sh
-conda install -c YOUR_ACCOUNT/label/test -c conda-forge hi-cola
+conda install -c hi-cola-team/label/test -c conda-forge hi-cola
 ```
 
 ## Submit a stable release to conda-forge
