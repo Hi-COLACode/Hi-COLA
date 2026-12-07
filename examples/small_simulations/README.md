@@ -46,11 +46,11 @@ P(k) and growth get one panel per redshift or k, and ratio panels (the boost P/P
 H/H_GR, D1/D1_GR) show ±1% and ±2.5% bands. `--redshifts` and `--wavenumbers` select
 which redshifts or k values to plot. Each tool also runs on its own and takes the
 files themselves: `hicola_plot_pofk` and `hicola_plot_growth` take a run's P(k) or
-growth files, `hicola_plot_background` takes one `cosmology_*.txt` per run (several runs are drawn
-in shades of one colour against the reference, with `--label` giving one name each), and
-`hicola_plot_frontend` takes `--expansion` and `--force`. `--reference` (for the
-frontend, `--reference-expansion` and `--reference-force`) takes the matching files of
-the reference run:
+growth files, `hicola_plot_background` takes one `cosmology_*.txt` per run, and
+`hicola_plot_frontend` takes one `EXPANSION:FORCE` pair per model, the two files joined
+by a colon. The background and frontend tools draw several runs in shades of one colour
+against the reference, with `--label` giving one name each. `--reference` takes the
+matching files (for the frontend, one `EXPANSION:FORCE` pair) of the reference run:
 
 ```sh
 hicola_plot_pofk example-output/cubic_galileon/output/pofk_*_z*.txt \

@@ -82,20 +82,36 @@ class PlottingToolTests(unittest.TestCase):
         make_frontend(self.root/'frontend'/'cubic', 'cubic')
         make_frontend(self.root/'frontend'/'kmouflage', 'kmouflage', force_columns=3)
 
-        def tables(model, prefix=''):
+        def tables(model):
             folder = self.root/'frontend'/model
-            return [f'--{prefix}expansion', folder/f'{model}_test_expansion.txt',
-                    f'--{prefix}force', folder/f'{model}_test_force.txt']
+            return f'{folder/f"{model}_test_expansion.txt"}:{folder/f"{model}_test_force.txt"}'
 
-        self.assertEqual(run(frontend, *tables('kmouflage'), '--out', self.root/'k'), 0)
-        self.assertEqual(run(frontend, *tables('cubic'), *tables('kmouflage', 'reference-'), '--format', 'pdf',
+        self.assertEqual(run(frontend, tables('kmouflage'), '--out', self.root/'k'), 0)
+        self.assertEqual(run(frontend, tables('cubic'), '--reference', tables('kmouflage'), '--format', 'pdf',
                              '--out', self.root/'c'), 0)
         self.assert_png(self.root/'k'/'frontend.png')
         self.assertTrue((self.root/'c'/'frontend.pdf').is_file())
         self.assertEqual(frontend.model_name(self.root/'cubic_test_expansion.txt'), 'cubic_test')
-        for argv in (tables('cubic')[:2], [*tables('cubic'), *tables('kmouflage', 'reference-')[:2]]):
-            with self.assertRaises(SystemExit):
+        # Several models against one reference, with one label each.
+        self.assertEqual(run(frontend, tables('cubic'), tables('kmouflage'), '--reference', tables('cubic'),
+                             '--label', 'a', 'b', '--out', self.root/'both.png'), 0)
+        expansion = self.root/'frontend'/'cubic'/'cubic_test_expansion.txt'
+        for argv in ([str(expansion)], [f'{expansion}:{self.root/"absent.txt"}'],
+                     [tables('cubic'), tables('kmouflage'), '--label', 'one']):
+            with self.subTest(argv=argv), self.assertRaises(SystemExit):
                 run(frontend, *argv, '--out', self.root/'c')
+
+    def test_pairs_split_at_the_colon_between_existing_files(self):
+        make_frontend(self.root/'pair', 'pair')
+        expansion, force = self.root/'pair'/'pair_test_expansion.txt', self.root/'pair'/'pair_test_force.txt'
+        tool = frontend.common.parser('test')
+        self.assertEqual(frontend.pair(f'{expansion}:{force}', tool), (expansion, force))
+        # A colon inside a path (as in a Windows drive letter) is skipped.
+        odd = self.root/'drive:x'
+        odd.mkdir()
+        (odd/'e.txt').write_text(expansion.read_text())
+        (odd/'f.txt').write_text(force.read_text())
+        self.assertEqual(frontend.pair(f'{odd/"e.txt"}:{odd/"f.txt"}', tool), (odd/'e.txt', odd/'f.txt'))
 
     def test_at_most_two_bands(self):
         for bands in (['0.01', '0.02', '0.03'], ['-0.01']):
@@ -218,8 +234,7 @@ class PlottingToolTests(unittest.TestCase):
         folder = self.root/'frontend'/'cubic'
         for tool, argv in ((background, self.files('cubic', 'background')),
                            (growth, self.files('cubic', 'growth')),
-                           (frontend, ['--expansion', folder/'cubic_test_expansion.txt',
-                                       '--force', folder/'cubic_test_force.txt'])):
+                           (frontend, [f"{folder/'cubic_test_expansion.txt'}:{folder/'cubic_test_force.txt'}"])):
             with self.subTest(tool=tool.__name__):
                 self.assertEqual(run(tool, *argv, '--a-range', '1e-3', '1', '--out', self.root/'r.png'), 0)
                 self.assertEqual(run(tool, *argv, '--a-range', '1e-3', '--out', self.root/'r.png'), 0)
