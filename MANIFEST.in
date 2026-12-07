@@ -11,4 +11,5 @@ prune HiCOLA/doxygen
 exclude .coveragerc .dockerignore .gitignore .gitmodules Dockerfile RELEASING.md
 include CMakeLists.txt
 recursive-include HiCOLA/FML *.h *.cpp LICENSE LICENSE.*
+include HiCOLA/FML/Emulator/EuclidEmulator2.dat
 recursive-include HiCOLA/Parameter_files *.ini *.lua *.txt *.dat
