@@ -138,7 +138,7 @@ class PlottingToolTests(unittest.TestCase):
     def test_missing_or_wrong_files_are_reported(self):
         for tool, name in ((pofk, 'pofk'), (background, 'background'), (growth, 'growth')):
             with self.subTest(tool=name):
-                other = self.files('gr', 'pofk' if name == 'background' else 'background')[0]
+                other = self.paths('gr', 'pofk' if name == 'background' else 'background')[0]
                 for argv in ([self.root/'absent.txt'], [self.root/'gr'/'output'], [other]):
                     with self.assertRaises(SystemExit):
                         run(tool, *argv, '--out', self.root/'plots')
@@ -290,6 +290,44 @@ class PlottingToolTests(unittest.TestCase):
         # The reference may also be given as a list of files.
         self.assertEqual(run(pofk, *self.files('cubic', 'pofk'), '--reference', *self.paths('gr', 'pofk'),
                              '--out', self.root/'list.png'), 0)
+
+    def test_single_file_runs_from_different_folders(self):
+        # One file per run at the same redshift is a legitimate comparison, not an expanded wildcard.
+        z0 = [self.paths(name, 'pofk')[-1] for name in ('cubic', 'gr')]
+        self.assertEqual(run(pofk, *z0, '--out', self.root/'z0.png'), 0)
+
+    def test_frontend_several_models_without_reference(self):
+        for model in ('one', 'two'):
+            make_frontend(self.root/'fe'/model, model)
+        pairs = [f"{self.root/'fe'/m/f'{m}_test_expansion.txt'}:{self.root/'fe'/m/f'{m}_test_force.txt'}"
+                 for m in ('one', 'two')]
+        self.assertEqual(run(frontend, *pairs, '--out', self.root/'fe.png'), 0)
+
+    @unittest.skipIf(os.name == 'nt', 'Windows does not allow colons in file names')
+    def test_ambiguous_pairs_are_refused(self):
+        # x:y:z splits into existing files at both colons: x + y:z, and x:y + z.
+        for name in ('x', 'y:z', 'x:y', 'z'):
+            (self.root/name).write_text('1 1 1\n')
+        with contextlib.chdir(self.root), self.assertRaises(SystemExit):
+            frontend.pair('x:y:z', frontend.common.parser('test'))
+
+    def test_ratios_of_columns_that_cross_zero(self):
+        x = np.array([1., 2., 4.])
+        np.testing.assert_allclose(common.interpolate_on(x, np.array([1., 4.]), np.array([-1., 1.])), [-1., 0., 1.], atol=1e-12)
+
+    def test_several_runs_over_two_grid_rows_and_missing_components(self):
+        k = np.logspace(-1, 0, 8)
+        for name in ('cubic', 'gr'):
+            for z in (2., 3., 4.):
+                write(self.root/name/'output'/f'pofk_{name}_cb_z{z:.3f}.txt', 'k P', (k, np.ones(8)))
+        self.assertEqual(run(pofk, *self.files('cubic', 'pofk'), *self.files('gr', 'pofk'),
+                             '--out', self.root/'rows.png'), 0)
+        # A second run without the first run's Lambda column still plots its other fractions.
+        a = np.geomspace(1e-3, 1, 20)
+        write(self.root/'nolambda'/'cosmology_nolambda.txt', 'a H/H0 dlogH/dloga OmegaM',
+              (a, a**-1.5, -1.5+0*a, 1+0*a))
+        self.assertEqual(run(background, *self.files('gr', 'background'), self.root/'nolambda'/'cosmology_nolambda.txt',
+                             '--out', self.root/'nolambda.png'), 0)
 
     def test_header_names_keep_units(self):
         table = read_table(self.root/'gr'/'output'/'pofk_gr_cb_z0.000.txt')

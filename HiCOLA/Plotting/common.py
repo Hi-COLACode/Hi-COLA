@@ -251,33 +251,6 @@ def ratio_axis(axis, bands, label):
     axis.set_ylabel(label)
 
 
-def overlay(axis, method, x, y, reference_x, reference_y):
-    """Draw this run (solid) and the reference run (dashed) on one axis."""
-    getattr(axis, method)(x, y, color=RUN_COLOR)
-    getattr(axis, method)(reference_x, reference_y, color=REFERENCE_COLOR, ls='--')
-
-
-def comparison_legend(axis, args, spare=False, runs=None):
-    """A legend naming the runs, the reference and the ratio bands.
-
-    ``runs`` lists (label, colour) for figures with several runs; by default the one run
-    is args.label in the run colour. The legend goes in ``axis``: an otherwise empty
-    panel when ``spare``, else the first data panel.
-    """
-    from matplotlib.lines import Line2D
-    from matplotlib.patches import Patch
-    runs = runs or [(args.label, RUN_COLOR)]
-    handles = [Line2D([], [], color=color, label=label) for label, color in runs]
-    handles.append(Line2D([], [], color=REFERENCE_COLOR, ls='--', label=args.reference_label))
-    handles += [Patch(color=color, label=f'±{100*band:g}%') for band, color in zip(args.bands, BAND_COLORS)]
-    if spare:
-        axis.set_visible(True)
-        axis.set_axis_off()
-        axis.legend(handles=handles, loc='center')
-    else:
-        axis.legend(handles=handles, loc='best')
-
-
 def title(figure, args, text):
     """Draw the figure title unless --no-title was given."""
     if args.title:

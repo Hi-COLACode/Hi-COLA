@@ -101,13 +101,11 @@ def main(argv=None):
             common.ratio_axis(axes['ratio'], args.bands, f'E / E$_{common.subscript(args.reference_label)}$')
             axes['E'].sharex(axes['ratio'])
             axes['E'].tick_params(labelbottom=False)
-            common.comparison_legend(axes['E'], args, runs=list(zip(labels, colors)))
+            common.legend(axes['E'], labels, colors, args)
             common.title(figure, args, f'{args.label} and {args.reference_label}: frontend expansion and force tables')
         else:
             if several:
-                from matplotlib.lines import Line2D
-                axes['E'].legend(handles=[Line2D([], [], color=color, label=label)
-                                          for label, color in zip(labels, colors)])
+                common.legend(axes['E'], labels, colors, args, reference=False)
             common.title(figure, args, f'{args.label}: frontend expansion and force tables')
         for name in ('ratio' if args.reference else 'E', 'dE', *force_names):
             axes[name].set_xlabel('a')
