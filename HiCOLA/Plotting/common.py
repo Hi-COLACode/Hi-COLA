@@ -17,19 +17,14 @@ MAX_BANDS = 2
 DEFAULT_BANDS = (0.01, 0.025)
 
 
-def parser(description, input_help):
-    """Return the argument parser shared by every tool."""
+def parser(description):
+    """Return a parser with the options shared by every tool; each tool adds its own inputs."""
     tool = argparse.ArgumentParser(description=description)
-    tool.add_argument('input', type=Path, nargs='+', metavar='FILE', help=input_help)
-    tool.add_argument('--reference', type=Path, nargs='+', metavar='FILE',
-                      help='The same kind of files from a reference run (for example GR); '
-                           'adds panels showing this run divided by the reference')
     tool.add_argument('--bands', type=float, nargs='*', default=list(DEFAULT_BANDS), metavar='FRACTION',
                       help=f'Up to {MAX_BANDS} fractional bands drawn around a ratio of 1 '
                            '(default: 0.01 0.025, i.e. ±1%% and ±2.5%%); give no values for none')
-    tool.add_argument('--label', help='Run name used in titles (default: the simulation name in the file names)')
-    tool.add_argument('--reference-label', help='Reference name used in labels (default: the simulation name '
-                                                'in the reference file names)')
+    tool.add_argument('--label', help='Run name used in titles (default: from the input file names or folder)')
+    tool.add_argument('--reference-label', help='Reference name used in labels (default: as for --label)')
     tool.add_argument('--out', type=Path, default=Path('plots'),
                       help='Folder for the figure (default: plots/ in the current folder)')
     tool.add_argument('--format', default='png', choices=('png', 'pdf', 'svg'))
@@ -47,29 +42,45 @@ def parse(tool, argv=None):
     return args
 
 
-def outputs(paths, pattern, tool, option='input'):
-    """Return the simulation name and a map from each key to its file.
+def run_name(path):
+    """Name a run after the folder holding its file, skipping a trailing 'output' folder."""
+    folder = Path(path).resolve().parent
+    return folder.parent.name if folder.name == 'output' else folder.name
 
-    ``pattern`` matches a file name and captures the simulation ``name`` and, for tools
-    reading one file per redshift, wavenumber or table, a ``key``. Every file must exist,
-    match, and come from one simulation, so that runs are never mixed.
+
+def existing(path, tool):
+    """Return ``path``, or stop with an error if it is not a file."""
+    if not Path(path).is_file():
+        tool.error(f'{path} is not a file')
+    return Path(path)
+
+
+def checked_table(path, tool, required):
+    """Read a headed table, stopping with an error if it lacks a column the tool plots."""
+    table = read_table(existing(path, tool))
+    missing = [name for name in required if name not in table]
+    if missing:
+        tool.error(f'{path} has no {", ".join(missing)} column; is it the right file?')
+    return table
+
+
+def keyed(paths, pattern, tool, option):
+    """Map the value each file name ends with (a redshift or wavenumber) to its file.
+
+    ``pattern`` captures that value from the file name. Two files with the same value
+    would be the same table from different runs, so they are refused.
     """
     found = {}
-    for path in map(Path, paths):
-        if not path.is_file():
-            tool.error(f'{path} is not a file')
-        match = pattern.match(path.name)
+    for path in paths:
+        path = existing(path, tool)
+        match = pattern.search(path.name)
         if not match:
-            tool.error(f'{path.name} in the {option} is not a file this tool reads')
-        key = match.groupdict().get('key')
-        if key in found.setdefault(match['name'], {}):
-            tool.error(f'{path.name} and {found[match["name"]][key].name} in the {option} are the same table')
-        found[match['name']][key] = path
-    logging.debug('Simulations in the %s: %s', option, sorted(found))
-    if len(found) > 1:
-        tool.error(f'The {option} files come from several simulations ({", ".join(sorted(found))}); '
-                   'give the files of one simulation')
-    return next(iter(found.items()))
+            tool.error(f'{path.name} in {option} is not a file this tool reads')
+        if match[1] in found:
+            tool.error(f'{path.name} and {found[match[1]].name} in {option} are the same table')
+        found[match[1]] = path
+    logging.debug('Files in %s: %s', option, found)
+    return found
 
 
 def pyplot():

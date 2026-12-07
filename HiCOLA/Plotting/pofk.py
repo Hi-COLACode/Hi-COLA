@@ -6,21 +6,22 @@ and up to two fractional bands around 1.
 """
 import logging
 import re
+from pathlib import Path
 import sys
 
 from HiCOLA.Plotting import common
 
-FILE = re.compile(r'^pofk_(?P<name>.+?)(?:_cb)?_z(?P<key>\d+\.\d+)\.txt$')
+REDSHIFT = re.compile(r'_z(\d+\.\d+)\.txt$')
 K_LABEL = 'k  [h/Mpc]'
 P_LABEL = 'P(k)  [(Mpc/h)$^3$]'
 
 
-def spectra(paths, tool, redshifts=None, option='input'):
-    """Return the simulation name and a map from redshift to its power spectrum file, latest output last."""
-    name, found = common.outputs(paths, FILE, tool, option)
+def spectra(paths, tool, redshifts=None, option='the input'):
+    """Map redshift to its power spectrum file, latest output last."""
+    found = common.keyed(paths, REDSHIFT, tool, option)
     found = {z: path for z, path in found.items()
              if redshifts is None or any(abs(float(z)-value) < 5e-4 for value in redshifts)}
-    return name, dict(sorted(found.items(), key=lambda item: -float(item[0])))
+    return dict(sorted(found.items(), key=lambda item: -float(item[0])))
 
 
 def columns(path):
@@ -57,18 +58,21 @@ def compared(plt, runs, references, shared, args):
 
 
 def main(argv=None):
-    tool = common.parser(__doc__.splitlines()[0], 'The pofk_<name>_cb_z<z>.txt files of a run')
+    tool = common.parser(__doc__.splitlines()[0])
+    tool.add_argument('input', type=Path, nargs='+', metavar='FILE', help='The pofk_*_z<z>.txt files of a run')
+    tool.add_argument('--reference', type=Path, nargs='+', metavar='FILE',
+                      help='The same files from a reference run (for example GR); adds ratio panels')
     tool.add_argument('--redshifts', type=float, nargs='+', metavar='Z',
                       help='Only plot these output redshifts (default: all)')
     args = common.parse(tool, argv)
-    name, runs = spectra(args.input, tool, args.redshifts)
-    args.label = args.label or name
+    runs = spectra(args.input, tool, args.redshifts)
+    args.label = args.label or common.run_name(args.input[0])
     if not runs:
         tool.error('None of the input files is at a redshift given by --redshifts')
     with common.style() as plt:
         if args.reference:
-            reference_name, references = spectra(args.reference, tool, args.redshifts, '--reference')
-            args.reference_label = args.reference_label or reference_name
+            references = spectra(args.reference, tool, args.redshifts, '--reference')
+            args.reference_label = args.reference_label or common.run_name(args.reference[0])
             shared = [z for z in runs if z in references]
             if not shared:
                 tool.error('The --reference files have no power spectra at the redshifts of the input files')

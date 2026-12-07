@@ -133,8 +133,8 @@ def plot_case(source, folder, reference=None):
 def plot_frontend(source, tables):
     """Plot a model's frontend expansion and force tables into plots/ beside them."""
     folder = Path(tables['expansion']).parent
-    command(['hicola_plot_frontend', tables['expansion'], tables['force'], '--out', folder/'plots',
-             '--label', folder.name], source, folder/'plots'/'frontend.log')
+    command(['hicola_plot_frontend', '--expansion', tables['expansion'], '--force', tables['force'],
+             '--out', folder/'plots', '--label', folder.name], source, folder/'plots'/'frontend.log')
 
 
 def main():

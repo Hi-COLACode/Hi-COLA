@@ -6,18 +6,21 @@ runs share gets its own panels, overlaying this run (solid) and the reference ru
 """
 import logging
 import re
+from pathlib import Path
 import sys
 
 from HiCOLA.Plotting import common
 
-FILE = re.compile(r'^gravitymodel_(?P<name>.+)_k(?P<key>\d+(?:\.\d+)?)\.txt$')
+WAVENUMBER = re.compile(r'_k(\d+(?:\.\d+)?)\.txt$')
 D1, GEFF = 'D1(a,k)', 'GeffG(a,k)'
 
 
-def tables(paths, tool, option='input'):
-    """Return the simulation name and a map from k (as written in the file name) to its file, in increasing k."""
-    name, found = common.outputs(paths, FILE, tool, option)
-    return name, dict(sorted(found.items(), key=lambda item: float(item[0])))
+def tables(paths, tool, option='the input'):
+    """Map k (as written in the file name) to its gravitymodel file, in increasing k."""
+    found = common.keyed(paths, WAVENUMBER, tool, option)
+    for path in found.values():
+        common.checked_table(path, tool, ('a', D1, GEFF))
+    return dict(sorted(found.items(), key=lambda item: float(item[0])))
 
 
 def read(path):
@@ -61,7 +64,10 @@ def compared(plt, runs, references, shared, args):
 
 
 def main(argv=None):
-    tool = common.parser(__doc__.splitlines()[0], 'The gravitymodel_<name>_k<k>.txt files of a run')
+    tool = common.parser(__doc__.splitlines()[0])
+    tool.add_argument('input', type=Path, nargs='+', metavar='FILE', help='The gravitymodel_*_k<k>.txt files of a run')
+    tool.add_argument('--reference', type=Path, nargs='+', metavar='FILE',
+                      help='The same files from a reference run (for example GR); adds ratio panels')
     tool.add_argument('--wavenumbers', type=float, nargs='+', metavar='K',
                       help='Only plot these k values in h/Mpc (default: all)')
     args = common.parse(tool, argv)
@@ -72,15 +78,15 @@ def main(argv=None):
         return {k: path for k, path in found.items()
                 if any(abs(float(k)-value) <= 1e-6*max(value, 1e-12) for value in args.wavenumbers)}
 
-    name, runs = tables(args.input, tool)
-    args.label = args.label or name
+    runs = tables(args.input, tool)
+    args.label = args.label or common.run_name(args.input[0])
     runs = chosen(runs)
     if not runs:
         tool.error('None of the input files is at a k given by --wavenumbers')
     with common.style() as plt:
         if args.reference:
-            reference_name, references = tables(args.reference, tool, '--reference')
-            args.reference_label = args.reference_label or reference_name
+            references = tables(args.reference, tool, '--reference')
+            args.reference_label = args.reference_label or common.run_name(args.reference[0])
             references = chosen(references)
             shared = [k for k in runs if k in references]
             if not shared:

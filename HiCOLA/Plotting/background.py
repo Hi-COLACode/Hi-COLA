@@ -5,22 +5,18 @@ Reads the backend's cosmology_*.txt. With --reference, every panel overlays this
 to two fractional bands around 1. Density fractions keep one colour per component,
 so there the two runs differ by line style only.
 """
+from pathlib import Path
 import sys
-
-import re
 
 import numpy as np
 
 from HiCOLA.Plotting import common
 
-FILE = re.compile(r'^cosmology_(?P<name>.+)\.txt$')
 SUBSCRIPTS = {'M': 'm', 'R': 'r', 'Nu': '\\nu', 'MNu': 'm\\nu', 'Lambda': '\\Lambda'}
 
 
-def table(paths, tool, option='input'):
-    """Return the simulation name and its background table."""
-    name, found = common.outputs(paths, FILE, tool, option)
-    return name, common.up_to_today(common.read_table(found[None]))
+def table(path, tool):
+    return common.up_to_today(common.checked_table(path, tool, ('a', 'H/H0', 'dlogH/dloga')))
 
 
 def fractions(table):
@@ -30,14 +26,18 @@ def fractions(table):
 
 
 def main(argv=None):
-    tool = common.parser(__doc__.splitlines()[0], 'The cosmology_<name>.txt file of a run')
+    tool = common.parser(__doc__.splitlines()[0])
+    tool.add_argument('input', type=Path, metavar='FILE', help='The cosmology_*.txt file of a run')
+    tool.add_argument('--reference', type=Path, metavar='FILE',
+                      help='The cosmology_*.txt file of a reference run (for example GR); '
+                           'adds a panel showing H/H_ref')
     args = common.parse(tool, argv)
-    name, run = table(args.input, tool)
-    args.label = args.label or name
+    run = table(args.input, tool)
+    args.label = args.label or common.run_name(args.input)
     reference = None
     if args.reference:
-        reference_name, reference = table(args.reference, tool, '--reference')
-        args.reference_label = args.reference_label or reference_name
+        reference = table(args.reference, tool)
+        args.reference_label = args.reference_label or common.run_name(args.reference)
     a = run['a']
     with common.style() as plt:
         layout = [['H', 'dlogH', 'omega']]

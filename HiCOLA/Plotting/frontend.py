@@ -1,28 +1,29 @@
 """hicola_plot_frontend: the expansion and force tables written by the Hi-COLA frontend.
 
 Reads <model>_*_expansion.txt (a, E, E'/E) and <model>_*_force.txt (a, screening
-coefficient, coupling and, for Horndeski models, G_G4/G_N). With --reference, every
-panel overlays this model (solid) and the reference model (dashed), and a panel under
+coefficient, coupling and, for Horndeski models, G_G4/G_N), given with --expansion and
+--force. With --reference-expansion and --reference-force, every panel overlays this model (solid) and the reference model (dashed), and a panel under
 E shows E/E_ref with up to two fractional bands around 1.
 """
-import re
+from pathlib import Path
 import sys
 
 from HiCOLA.Plotting import common
 
 # The frontend writes these tables without headers; the column order is fixed by its writers.
 EXPANSION = ('a', 'E', "E'/E")
-FILE = re.compile(r'^(?P<name>.+)_(?P<key>expansion|force)\.txt$')
 FORCE = ('a', 'screening coefficient', 'coupling', 'G$_{G4}$ / G$_N$')
 
 
-def tables(paths, tool, option='input'):
-    """Return the model name and its expansion and force tables."""
-    name, found = common.outputs(paths, FILE, tool, option)
-    for kind in ('expansion', 'force'):
-        if kind not in found:
-            tool.error(f'The {option} needs a *_{kind}.txt file')
-    return name, common.read_table(found['expansion'], EXPANSION), common.read_table(found['force'], FORCE)
+def tables(expansion, force, tool):
+    """Read a model's expansion and force tables."""
+    return (common.read_table(common.existing(expansion, tool), EXPANSION),
+            common.read_table(common.existing(force, tool), FORCE))
+
+
+def model_name(expansion):
+    """Name a model after its expansion file, without the _expansion.txt ending."""
+    return Path(expansion).name.removesuffix('.txt').removesuffix('_expansion')
 
 
 def draw(axis, method, run, reference, column):
@@ -34,14 +35,25 @@ def draw(axis, method, run, reference, column):
 
 
 def main(argv=None):
-    tool = common.parser(__doc__.splitlines()[0], 'The <model>_*_expansion.txt and <model>_*_force.txt files of a model')
+    tool = common.parser(__doc__.splitlines()[0])
+    tool.add_argument('--expansion', type=Path, required=True, metavar='FILE',
+                      help="The model's *_expansion.txt (a, E, E'/E)")
+    tool.add_argument('--force', type=Path, required=True, metavar='FILE',
+                      help="The model's *_force.txt (a, screening coefficient, coupling[, G_G4/G_N])")
+    tool.add_argument('--reference-expansion', type=Path, metavar='FILE',
+                      help='The *_expansion.txt of a reference model; needs --reference-force')
+    tool.add_argument('--reference-force', type=Path, metavar='FILE',
+                      help='The *_force.txt of a reference model; needs --reference-expansion')
     args = common.parse(tool, argv)
-    name, expansion, force = tables(args.input, tool)
-    args.label = args.label or name
+    if (args.reference_expansion is None) != (args.reference_force is None):
+        tool.error('--reference-expansion and --reference-force must be given together')
+    args.reference = args.reference_expansion is not None
+    expansion, force = tables(args.expansion, args.force, tool)
+    args.label = args.label or model_name(args.expansion)
     reference_expansion = reference_force = None
     if args.reference:
-        reference_name, reference_expansion, reference_force = tables(args.reference, tool, '--reference')
-        args.reference_label = args.reference_label or reference_name
+        reference_expansion, reference_force = tables(args.reference_expansion, args.reference_force, tool)
+        args.reference_label = args.reference_label or model_name(args.reference_expansion)
     force_names = [name for name in FORCE[1:] if name in force]
     with common.style() as plt:
         layout = [['E', 'dE', *force_names]]

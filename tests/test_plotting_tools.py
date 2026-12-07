@@ -7,7 +7,7 @@ import unittest
 
 import numpy as np
 
-from HiCOLA.Plotting import background, frontend, growth, pofk
+from HiCOLA.Plotting import background, common, frontend, growth, pofk
 from HiCOLA.Plotting.common import read_table
 
 
@@ -59,13 +59,16 @@ class PlottingToolTests(unittest.TestCase):
         self.assertTrue(path.read_bytes().startswith(b'\x89PNG'), path)
 
     def files(self, run, tool):
-        return sorted((self.root/run/'output').glob(PATTERNS[tool]))
+        files = sorted((self.root/run/'output').glob(PATTERNS[tool]))
+        # The background tool takes one file; the others take a run's set of files.
+        return files[:1] if tool == 'background' else files
 
-    def test_single_run_figures_are_labelled_from_the_file_names(self):
+    def test_single_run_figures_are_labelled_from_the_run_folder(self):
         for tool, name in ((pofk, 'pofk'), (background, 'background'), (growth, 'growth')):
             with self.subTest(tool=name):
                 self.assertEqual(run(tool, *self.files('gr', name), '--out', self.root/'plots'), 0)
                 self.assert_png(self.root/'plots'/f'{name}.png')
+        self.assertEqual(common.run_name(self.files('gr', 'pofk')[0]), 'gr')
 
     def test_reference_runs_add_ratio_panels(self):
         for tool, name in ((pofk, 'pofk'), (background, 'background'), (growth, 'growth')):
@@ -77,15 +80,21 @@ class PlottingToolTests(unittest.TestCase):
     def test_frontend_tables_with_three_or_four_force_columns(self):
         make_frontend(self.root/'frontend'/'cubic', 'cubic')
         make_frontend(self.root/'frontend'/'kmouflage', 'kmouflage', force_columns=3)
-        cubic = sorted((self.root/'frontend'/'cubic').glob('*.txt'))
-        kmouflage = sorted((self.root/'frontend'/'kmouflage').glob('*.txt'))
-        self.assertEqual(run(frontend, *kmouflage, '--out', self.root/'k'), 0)
-        self.assertEqual(run(frontend, *cubic, '--reference', *kmouflage, '--format', 'pdf',
+
+        def tables(model, prefix=''):
+            folder = self.root/'frontend'/model
+            return [f'--{prefix}expansion', folder/f'{model}_test_expansion.txt',
+                    f'--{prefix}force', folder/f'{model}_test_force.txt']
+
+        self.assertEqual(run(frontend, *tables('kmouflage'), '--out', self.root/'k'), 0)
+        self.assertEqual(run(frontend, *tables('cubic'), *tables('kmouflage', 'reference-'), '--format', 'pdf',
                              '--out', self.root/'c'), 0)
         self.assert_png(self.root/'k'/'frontend.png')
         self.assertTrue((self.root/'c'/'frontend.pdf').is_file())
-        with self.assertRaises(SystemExit):
-            run(frontend, cubic[0], '--out', self.root/'c')
+        self.assertEqual(frontend.model_name(self.root/'cubic_test_expansion.txt'), 'cubic_test')
+        for argv in (tables('cubic')[:2], [*tables('cubic'), *tables('kmouflage', 'reference-')[:2]]):
+            with self.assertRaises(SystemExit):
+                run(frontend, *argv, '--out', self.root/'c')
 
     def test_at_most_two_bands(self):
         for bands in (['0.01', '0.02', '0.03'], ['-0.01']):
@@ -95,7 +104,7 @@ class PlottingToolTests(unittest.TestCase):
             '--out', self.root/'none')
         self.assert_png(self.root/'none'/'pofk.png')
 
-    def test_missing_or_unreadable_inputs_are_reported(self):
+    def test_missing_or_wrong_files_are_reported(self):
         for tool, name in ((pofk, 'pofk'), (background, 'background'), (growth, 'growth')):
             with self.subTest(tool=name):
                 other = self.files('gr', 'pofk' if name == 'background' else 'background')[0]
@@ -103,20 +112,15 @@ class PlottingToolTests(unittest.TestCase):
                     with self.assertRaises(SystemExit):
                         run(tool, *argv, '--out', self.root/'plots')
 
-    def test_files_from_several_simulations_are_refused(self):
-        make_output(self.root/'cubic'/'output', 'new_cubic', scale=1.05)
-        for tool, name in ((pofk, 'pofk'), (background, 'background'), (growth, 'growth')):
-            with self.subTest(tool=name):
-                with self.assertRaises(SystemExit):
-                    run(tool, *self.files('cubic', name), '--out', self.root/'plots')
-                new = [path for path in self.files('cubic', name) if '_new_cubic' in path.name]
-                self.assertEqual(run(tool, *new, '--out', self.root/'plots'), 0)
+    def test_files_from_two_runs_at_the_same_redshift_or_k_are_refused(self):
+        for tool, name in ((pofk, 'pofk'), (growth, 'growth')):
+            with self.subTest(tool=name), self.assertRaises(SystemExit):
+                run(tool, *self.files('cubic', name), *self.files('gr', name), '--out', self.root/'plots')
 
     def test_redshift_selection(self):
         files = self.files('gr', 'pofk')
-        self.assertEqual(pofk.spectra(files, None, [0.])[0], 'gr')
-        self.assertEqual(list(pofk.spectra(files, None, [0.])[1]), ['0.000'])
-        self.assertEqual(list(pofk.spectra(files, None)[1]), ['1.000', '0.000'])
+        self.assertEqual(list(pofk.spectra(files, None, [0.])), ['0.000'])
+        self.assertEqual(list(pofk.spectra(files, None)), ['1.000', '0.000'])
 
     def test_selected_wavenumbers_and_unmatched_reference(self):
         run(growth, *self.files('cubic', 'growth'), '--reference', *self.files('gr', 'growth'),
