@@ -18,13 +18,21 @@ FORMATS = ('png', 'pdf', 'svg')
 DEFAULT_BANDS = (0.01, 0.025)
 
 
-def parser(description):
-    """Return a parser with the options shared by every tool; each tool adds its own inputs."""
+def parser(description, several_runs=False):
+    """Return a parser with the options shared by every tool; each tool adds its own inputs.
+
+    With ``several_runs``, --label takes one name per run.
+    """
     tool = argparse.ArgumentParser(description=description)
     tool.add_argument('--bands', type=float, nargs='*', default=list(DEFAULT_BANDS), metavar='FRACTION',
                       help=f'Up to {MAX_BANDS} fractional bands drawn around a ratio of 1 '
                            '(default: 0.01 0.025, i.e. ±1%% and ±2.5%%); give no values for none')
-    tool.add_argument('--label', help='Run name used in titles (default: from the input file names or folder)')
+    if several_runs:
+        tool.add_argument('--label', nargs='+', metavar='LABEL',
+                          help='One name per run, in the order of the input files '
+                               '(default: from each input file\'s folder)')
+    else:
+        tool.add_argument('--label', help='Run name used in titles (default: from the input file names or folder)')
     tool.add_argument('--reference-label', help='Reference name used in labels (default: as for --label)')
     tool.add_argument('--out', type=Path, default=Path('plots'),
                       help='Figure file, for example figures/pofk-f1p0.pdf, whose ending sets the format; '
@@ -173,15 +181,18 @@ def overlay(axis, method, x, y, reference_x, reference_y):
     getattr(axis, method)(reference_x, reference_y, color=REFERENCE_COLOR, ls='--')
 
 
-def comparison_legend(axis, args, spare=False):
-    """A legend naming the two runs and the ratio bands.
+def comparison_legend(axis, args, spare=False, runs=None):
+    """A legend naming the runs, the reference and the ratio bands.
 
-    It goes in ``axis``: an otherwise empty panel when ``spare``, else the first data panel.
+    ``runs`` lists (label, colour) for figures with several runs; by default the one run
+    is args.label in the run colour. The legend goes in ``axis``: an otherwise empty
+    panel when ``spare``, else the first data panel.
     """
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
-    handles = [Line2D([], [], color=RUN_COLOR, label=args.label),
-               Line2D([], [], color=REFERENCE_COLOR, ls='--', label=args.reference_label)]
+    runs = runs or [(args.label, RUN_COLOR)]
+    handles = [Line2D([], [], color=color, label=label) for label, color in runs]
+    handles.append(Line2D([], [], color=REFERENCE_COLOR, ls='--', label=args.reference_label))
     handles += [Patch(color=color, label=f'±{100*band:g}%') for band, color in zip(args.bands, BAND_COLORS)]
     if spare:
         axis.set_visible(True)

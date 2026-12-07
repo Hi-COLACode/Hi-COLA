@@ -229,6 +229,16 @@ class PlottingToolTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             run(background, *self.files('cubic', 'background'), '--a-range', '2', '3', '--out', self.root/'r.png')
 
+    def test_background_with_several_runs(self):
+        make_output(self.root/'more'/'output', 'more', scale=1.05)
+        runs = [*self.files('cubic', 'background'), *sorted((self.root/'more'/'output').glob('cosmology_*.txt'))]
+        self.assertEqual(run(background, *runs, '--reference', *self.files('gr', 'background'),
+                             '--label', '$f_\\phi=0.5$', '$f_\\phi=1$', '--out', self.root/'several.png'), 0)
+        self.assertEqual(run(background, *runs, '--out', self.root/'several-alone.png'), 0)
+        self.assert_png(self.root/'several.png')
+        with self.assertRaises(SystemExit):
+            run(background, *runs, '--label', 'only one', '--out', self.root/'several.png')
+
     def test_header_names_keep_units(self):
         table = read_table(self.root/'gr'/'output'/'pofk_gr_cb_z0.000.txt')
         self.assertEqual(list(table), ['k (h/Mpc)', 'Pcb(k) (Mpc/h)^3',
