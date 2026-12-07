@@ -4,6 +4,7 @@ import io
 from pathlib import Path
 import tempfile
 import unittest
+import unittest.mock
 
 import numpy as np
 
@@ -192,6 +193,22 @@ class PlottingToolTests(unittest.TestCase):
         self.assertEqual(run(background, *self.files('cubic', 'background'), '--reference',
                              self.root/'late'/'cosmology_late.txt', '--out', self.root/'late.png'), 0)
         self.assert_png(self.root/'late.png')
+
+    def test_density_fractions_keep_the_physical_range(self):
+        import matplotlib
+        matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+        a = np.geomspace(1e-4, 1, 30)
+        # Fractions far above 1 at early times, as when H is held below its table.
+        write(self.root/'held'/'cosmology_held.txt', 'a H/H0 dlogH/dloga OmegaM OmegaLambda',
+              (a, 1/a, -1+0*a, np.where(a < 1e-3, 3000., .7), .3+0*a))
+        with unittest.mock.patch.object(plt, 'close'):
+            self.assertEqual(run(background, self.root/'held'/'cosmology_held.txt', '--out', self.root/'held.png'), 0)
+        omega = plt.gcf().axes[2]
+        self.assertEqual(omega.get_ylim(), background.FRACTION_RANGE)
+        self.assertIn(0., omega.get_yticks())
+        self.assertIn(1., omega.get_yticks())
+        plt.close('all')
 
     def test_header_names_keep_units(self):
         table = read_table(self.root/'gr'/'output'/'pofk_gr_cb_z0.000.txt')

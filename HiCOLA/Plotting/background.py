@@ -12,6 +12,7 @@ import numpy as np
 
 from HiCOLA.Plotting import common
 
+FRACTION_RANGE = (-.1, 1.1)
 SUBSCRIPTS = {'M': 'm', 'R': 'r', 'Nu': '\\nu', 'MNu': 'm\\nu', 'Lambda': '\\Lambda'}
 
 
@@ -60,6 +61,12 @@ def main(argv=None):
             if reference and name in reference:
                 axes['omega'].semilogx(reference['a'], reference[name], color=color, ls='--')
         axes['omega'].set_ylabel('density fraction')
+        # Fractions are physical between 0 and 1; a fixed range keeps those curves readable,
+        # and anything outside it (for example where H is held beyond its table) leaves the panel.
+        axes['omega'].set_ylim(*FRACTION_RANGE)
+        axes['omega'].set_yticks(np.linspace(0, 1, 6))
+        for bound in (0, 1):
+            axes['omega'].axhline(bound, color=common.INK, lw=.8, zorder=1)
         axes['omega'].legend(title=f'solid: {args.label}\ndashed: {args.reference_label}' if reference else None)
         if reference:
             axes['ratio'].semilogx(a, run['H/H0']/common.interpolate_on(a, reference['a'], reference['H/H0']),
