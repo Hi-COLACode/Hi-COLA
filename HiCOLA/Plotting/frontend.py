@@ -5,20 +5,24 @@ coefficient, coupling and, for Horndeski models, G_G4/G_N). With --reference, ev
 panel overlays this model (solid) and the reference model (dashed), and a panel under
 E shows E/E_ref with up to two fractional bands around 1.
 """
+import re
 import sys
 
 from HiCOLA.Plotting import common
 
 # The frontend writes these tables without headers; the column order is fixed by its writers.
 EXPANSION = ('a', 'E', "E'/E")
+FILE = re.compile(r'^(?P<name>.+)_(?P<key>expansion|force)\.txt$')
 FORCE = ('a', 'screening coefficient', 'coupling', 'G$_{G4}$ / G$_N$')
 
 
-def table(folder, kind, names, tool):
-    matches = sorted(folder.glob(f'*_{kind}.txt'))
-    if len(matches) != 1:
-        tool.error(f'Expected one *_{kind}.txt in {folder}; found {len(matches)}')
-    return common.read_table(matches[0], names)
+def tables(paths, tool, option='input'):
+    """Return the model name and its expansion and force tables."""
+    name, found = common.outputs(paths, FILE, tool, option)
+    for kind in ('expansion', 'force'):
+        if kind not in found:
+            tool.error(f'The {option} needs a *_{kind}.txt file')
+    return name, common.read_table(found['expansion'], EXPANSION), common.read_table(found['force'], FORCE)
 
 
 def draw(axis, method, run, reference, column):
@@ -30,14 +34,14 @@ def draw(axis, method, run, reference, column):
 
 
 def main(argv=None):
-    tool = common.parser(__doc__.splitlines()[0], 'Frontend output folder containing *_expansion.txt and *_force.txt')
+    tool = common.parser(__doc__.splitlines()[0], 'The <model>_*_expansion.txt and <model>_*_force.txt files of a model')
     args = common.parse(tool, argv)
-    expansion = table(args.input, 'expansion', EXPANSION, tool)
-    force = table(args.input, 'force', FORCE, tool)
+    name, expansion, force = tables(args.input, tool)
+    args.label = args.label or name
     reference_expansion = reference_force = None
     if args.reference:
-        reference_expansion = table(args.reference, 'expansion', EXPANSION, tool)
-        reference_force = table(args.reference, 'force', FORCE, tool)
+        reference_name, reference_expansion, reference_force = tables(args.reference, tool, '--reference')
+        args.reference_label = args.reference_label or reference_name
     force_names = [name for name in FORCE[1:] if name in force]
     with common.style() as plt:
         layout = [['E', 'dE', *force_names]]

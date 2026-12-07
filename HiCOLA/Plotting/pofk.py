@@ -10,19 +10,17 @@ import sys
 
 from HiCOLA.Plotting import common
 
-REDSHIFT = re.compile(r'_z(\d+\.\d+)\.txt$')
+FILE = re.compile(r'^pofk_(?P<name>.+?)(?:_cb)?_z(?P<key>\d+\.\d+)\.txt$')
 K_LABEL = 'k  [h/Mpc]'
 P_LABEL = 'P(k)  [(Mpc/h)$^3$]'
 
 
-def spectra(folder, redshifts=None):
-    """Map redshift to power spectrum file for the top-level pofk*_z*.txt files in ``folder``."""
-    found = {}
-    for path in sorted(folder.glob('pofk*_z*.txt')):
-        match = REDSHIFT.search(path.name)
-        if match and (redshifts is None or any(abs(float(match[1])-z) < 5e-4 for z in redshifts)):
-            found[match[1]] = path
-    return dict(sorted(found.items(), key=lambda item: -float(item[0])))
+def spectra(paths, tool, redshifts=None, option='input'):
+    """Return the simulation name and a map from redshift to its power spectrum file, latest output last."""
+    name, found = common.outputs(paths, FILE, tool, option)
+    found = {z: path for z, path in found.items()
+             if redshifts is None or any(abs(float(z)-value) < 5e-4 for value in redshifts)}
+    return name, dict(sorted(found.items(), key=lambda item: -float(item[0])))
 
 
 def columns(path):
@@ -59,19 +57,21 @@ def compared(plt, runs, references, shared, args):
 
 
 def main(argv=None):
-    tool = common.parser(__doc__.splitlines()[0], 'Simulation output folder containing pofk*_z*.txt files')
+    tool = common.parser(__doc__.splitlines()[0], 'The pofk_<name>_cb_z<z>.txt files of a run')
     tool.add_argument('--redshifts', type=float, nargs='+', metavar='Z',
                       help='Only plot these output redshifts (default: all)')
     args = common.parse(tool, argv)
-    runs = spectra(args.input, args.redshifts)
+    name, runs = spectra(args.input, tool, args.redshifts)
+    args.label = args.label or name
     if not runs:
-        tool.error(f'No pofk*_z*.txt files in {args.input}')
+        tool.error('None of the input files is at a redshift given by --redshifts')
     with common.style() as plt:
         if args.reference:
-            references = spectra(args.reference, args.redshifts)
+            reference_name, references = spectra(args.reference, tool, args.redshifts, '--reference')
+            args.reference_label = args.reference_label or reference_name
             shared = [z for z in runs if z in references]
             if not shared:
-                tool.error(f'{args.reference} has no power spectra at the redshifts of {args.input}')
+                tool.error('The --reference files have no power spectra at the redshifts of the input files')
             for z in sorted(set(runs)-set(shared)):
                 logging.warning('No reference power spectrum at z = %s; it is not plotted', z)
             figure = compared(plt, runs, references, shared, args)

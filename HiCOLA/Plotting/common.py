@@ -20,24 +20,20 @@ DEFAULT_BANDS = (0.01, 0.025)
 def parser(description, input_help):
     """Return the argument parser shared by every tool."""
     tool = argparse.ArgumentParser(description=description)
-    tool.add_argument('input', type=Path, help=input_help)
-    tool.add_argument('--reference', type=Path,
-                      help='The same kind of folder from a reference run (for example GR); '
+    tool.add_argument('input', type=Path, nargs='+', metavar='FILE', help=input_help)
+    tool.add_argument('--reference', type=Path, nargs='+', metavar='FILE',
+                      help='The same kind of files from a reference run (for example GR); '
                            'adds panels showing this run divided by the reference')
     tool.add_argument('--bands', type=float, nargs='*', default=list(DEFAULT_BANDS), metavar='FRACTION',
                       help=f'Up to {MAX_BANDS} fractional bands drawn around a ratio of 1 '
                            '(default: 0.01 0.025, i.e. ±1%% and ±2.5%%); give no values for none')
-    tool.add_argument('--label', help='Run name used in titles (default: taken from the folder name)')
-    tool.add_argument('--reference-label', help='Reference name used in labels (default: taken from its folder name)')
-    tool.add_argument('--out', type=Path, help='Folder for the figure (default: plots/ beside an "output" folder, otherwise inside the input folder)')
+    tool.add_argument('--label', help='Run name used in titles (default: the simulation name in the file names)')
+    tool.add_argument('--reference-label', help='Reference name used in labels (default: the simulation name '
+                                                'in the reference file names)')
+    tool.add_argument('--out', type=Path, default=Path('plots'),
+                      help='Folder for the figure (default: plots/ in the current folder)')
     tool.add_argument('--format', default='png', choices=('png', 'pdf', 'svg'))
     return tool
-
-
-def run_name(folder):
-    """Name a run after its folder, skipping a trailing 'output' folder."""
-    folder = Path(folder).resolve()
-    return folder.parent.name if folder.name == 'output' else folder.name
 
 
 def parse(tool, argv=None):
@@ -47,13 +43,33 @@ def parse(tool, argv=None):
     if any(band <= 0 for band in args.bands):
         tool.error('--bands values must be positive fractions, for example 0.01')
     args.bands = sorted(args.bands)
-    args.label = args.label or run_name(args.input)
-    if args.reference is not None:
-        args.reference_label = args.reference_label or run_name(args.reference)
-    folder = Path(args.input).resolve()
-    args.out = args.out or (folder.parent if folder.name == 'output' else folder)/'plots'
     logging.debug('Plot arguments: %s', args)
     return args
+
+
+def outputs(paths, pattern, tool, option='input'):
+    """Return the simulation name and a map from each key to its file.
+
+    ``pattern`` matches a file name and captures the simulation ``name`` and, for tools
+    reading one file per redshift, wavenumber or table, a ``key``. Every file must exist,
+    match, and come from one simulation, so that runs are never mixed.
+    """
+    found = {}
+    for path in map(Path, paths):
+        if not path.is_file():
+            tool.error(f'{path} is not a file')
+        match = pattern.match(path.name)
+        if not match:
+            tool.error(f'{path.name} in the {option} is not a file this tool reads')
+        key = match.groupdict().get('key')
+        if key in found.setdefault(match['name'], {}):
+            tool.error(f'{path.name} and {found[match["name"]][key].name} in the {option} are the same table')
+        found[match['name']][key] = path
+    logging.debug('Simulations in the %s: %s', option, sorted(found))
+    if len(found) > 1:
+        tool.error(f'The {option} files come from several simulations ({", ".join(sorted(found))}); '
+                   'give the files of one simulation')
+    return next(iter(found.items()))
 
 
 def pyplot():

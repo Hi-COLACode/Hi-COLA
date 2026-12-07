@@ -7,18 +7,20 @@ so there the two runs differ by line style only.
 """
 import sys
 
+import re
+
 import numpy as np
 
 from HiCOLA.Plotting import common
 
+FILE = re.compile(r'^cosmology_(?P<name>.+)\.txt$')
 SUBSCRIPTS = {'M': 'm', 'R': 'r', 'Nu': '\\nu', 'MNu': 'm\\nu', 'Lambda': '\\Lambda'}
 
 
-def table(folder, tool):
-    matches = sorted(folder.glob('cosmology_*.txt'))
-    if len(matches) != 1:
-        tool.error(f'Expected one cosmology_*.txt in {folder}; found {len(matches)}')
-    return common.up_to_today(common.read_table(matches[0]))
+def table(paths, tool, option='input'):
+    """Return the simulation name and its background table."""
+    name, found = common.outputs(paths, FILE, tool, option)
+    return name, common.up_to_today(common.read_table(found[None]))
 
 
 def fractions(table):
@@ -28,10 +30,14 @@ def fractions(table):
 
 
 def main(argv=None):
-    tool = common.parser(__doc__.splitlines()[0], 'Simulation output folder containing cosmology_*.txt')
+    tool = common.parser(__doc__.splitlines()[0], 'The cosmology_<name>.txt file of a run')
     args = common.parse(tool, argv)
-    run = table(args.input, tool)
-    reference = table(args.reference, tool) if args.reference else None
+    name, run = table(args.input, tool)
+    args.label = args.label or name
+    reference = None
+    if args.reference:
+        reference_name, reference = table(args.reference, tool, '--reference')
+        args.reference_label = args.reference_label or reference_name
     a = run['a']
     with common.style() as plt:
         layout = [['H', 'dlogH', 'omega']]

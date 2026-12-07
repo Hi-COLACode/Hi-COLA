@@ -116,21 +116,25 @@ def plot_case(source, folder, reference=None):
     """Plot one simulation with the hicola_plot_* tools into ``folder/plots``.
 
     ``reference`` is another case folder (for example GR); its outputs are used
-    for the ratio panels.
+    for the ratio panels. Figures are labelled with the case folder names.
     """
-    output = folder/'output'
-    tools = ('pofk', 'background', 'growth') if any(output.glob('pofk*_z*.txt')) else ('background', 'growth')
-    for tool in tools:
-        argv = [f'hicola_plot_{tool}', output, '--out', folder/'plots']
+    files = {'pofk': 'pofk_*_z*.txt', 'background': 'cosmology_*.txt', 'growth': 'gravitymodel_*_k*.txt'}
+    for tool, pattern in files.items():
+        inputs = sorted((folder/'output').glob(pattern))
+        if not inputs:
+            # Runs without power spectrum outputs have no pofk files to plot.
+            continue
+        argv = [f'hicola_plot_{tool}', *inputs, '--out', folder/'plots', '--label', folder.name]
         if reference is not None:
-            argv += ['--reference', reference/'output']
+            argv += ['--reference', *sorted((reference/'output').glob(pattern)), '--reference-label', reference.name]
         command(argv, source, folder/'plots'/f'{tool}.log')
 
 
 def plot_frontend(source, tables):
-    """Plot a model's frontend expansion and force tables beside them."""
+    """Plot a model's frontend expansion and force tables into plots/ beside them."""
     folder = Path(tables['expansion']).parent
-    command(['hicola_plot_frontend', folder], source, folder/'plots'/'frontend.log')
+    command(['hicola_plot_frontend', tables['expansion'], tables['force'], '--out', folder/'plots',
+             '--label', folder.name], source, folder/'plots'/'frontend.log')
 
 
 def main():

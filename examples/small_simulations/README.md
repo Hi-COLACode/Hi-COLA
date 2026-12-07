@@ -44,13 +44,17 @@ Modified-gravity cases are plotted with `--reference` set to the GR run. With a
 reference, each panel overlays the run (solid blue) and the reference (dashed orange),
 P(k) and growth get one panel per redshift or k, and ratio panels (the boost P/P_GR,
 H/H_GR, D1/D1_GR) show ±1% and ±2.5% bands. `--redshifts` and `--wavenumbers` select
-which redshifts or k values to plot. Each tool also runs on its own, for example:
+which redshifts or k values to plot. Each tool also runs on its own. It takes the
+files themselves, all from one simulation, and `--reference` takes the matching files
+of the reference run:
 
 ```sh
-hicola_plot_pofk example-output/cubic_galileon/output \
-  --reference example-output/gr/output --bands 0.01 0.025
+hicola_plot_pofk example-output/cubic_galileon/output/pofk_*_z*.txt \
+  --reference example-output/gr/output/pofk_*_z*.txt --bands 0.01 0.025 --out plots
 ```
 
+Figures go to `--out`, by default `plots/` in the current folder. Titles use the
+simulation name in the file names unless `--label` and `--reference-label` are given.
 `--bands` takes at most two fractions; give it no values to draw none. Run any tool
 with `--help` for its options. Frontend plots are written to
 `frontend/<model>/plots/`.

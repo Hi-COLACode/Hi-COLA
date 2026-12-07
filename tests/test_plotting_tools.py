@@ -39,6 +39,9 @@ def make_frontend(folder, name, force_columns=4):
     np.savetxt(folder/f'{name}_test_force.txt', np.c_[a, a, .1*a, 1+0*a][:, :force_columns])
 
 
+PATTERNS = {'pofk': 'pofk_*_z*.txt', 'background': 'cosmology_*.txt', 'growth': 'gravitymodel_*_k*.txt'}
+
+
 def run(tool, *argv):
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
         return tool.main([str(value) for value in argv])
@@ -55,53 +58,72 @@ class PlottingToolTests(unittest.TestCase):
     def assert_png(self, path):
         self.assertTrue(path.read_bytes().startswith(b'\x89PNG'), path)
 
-    def test_single_run_figures_are_written_beside_the_output_folder(self):
+    def files(self, run, tool):
+        return sorted((self.root/run/'output').glob(PATTERNS[tool]))
+
+    def test_single_run_figures_are_labelled_from_the_file_names(self):
         for tool, name in ((pofk, 'pofk'), (background, 'background'), (growth, 'growth')):
             with self.subTest(tool=name):
-                self.assertEqual(run(tool, self.root/'gr'/'output'), 0)
-                self.assert_png(self.root/'gr'/'plots'/f'{name}.png')
+                self.assertEqual(run(tool, *self.files('gr', name), '--out', self.root/'plots'), 0)
+                self.assert_png(self.root/'plots'/f'{name}.png')
 
     def test_reference_runs_add_ratio_panels(self):
         for tool, name in ((pofk, 'pofk'), (background, 'background'), (growth, 'growth')):
             with self.subTest(tool=name):
-                run(tool, self.root/'cubic'/'output', '--reference', self.root/'gr'/'output',
-                    '--bands', '0.01', '--out', self.root/'boost')
+                self.assertEqual(run(tool, *self.files('cubic', name), '--reference', *self.files('gr', name),
+                                     '--bands', '0.01', '--out', self.root/'boost'), 0)
                 self.assert_png(self.root/'boost'/f'{name}.png')
 
     def test_frontend_tables_with_three_or_four_force_columns(self):
         make_frontend(self.root/'frontend'/'cubic', 'cubic')
         make_frontend(self.root/'frontend'/'kmouflage', 'kmouflage', force_columns=3)
-        run(frontend, self.root/'frontend'/'kmouflage')
-        run(frontend, self.root/'frontend'/'cubic', '--reference', self.root/'frontend'/'kmouflage',
-            '--format', 'pdf')
-        self.assert_png(self.root/'frontend'/'kmouflage'/'plots'/'frontend.png')
-        self.assertTrue((self.root/'frontend'/'cubic'/'plots'/'frontend.pdf').is_file())
+        cubic = sorted((self.root/'frontend'/'cubic').glob('*.txt'))
+        kmouflage = sorted((self.root/'frontend'/'kmouflage').glob('*.txt'))
+        self.assertEqual(run(frontend, *kmouflage, '--out', self.root/'k'), 0)
+        self.assertEqual(run(frontend, *cubic, '--reference', *kmouflage, '--format', 'pdf',
+                             '--out', self.root/'c'), 0)
+        self.assert_png(self.root/'k'/'frontend.png')
+        self.assertTrue((self.root/'c'/'frontend.pdf').is_file())
+        with self.assertRaises(SystemExit):
+            run(frontend, cubic[0], '--out', self.root/'c')
 
     def test_at_most_two_bands(self):
         for bands in (['0.01', '0.02', '0.03'], ['-0.01']):
             with self.subTest(bands=bands), self.assertRaises(SystemExit):
-                run(pofk, self.root/'gr'/'output', '--bands', *bands)
-        run(pofk, self.root/'cubic'/'output', '--reference', self.root/'gr'/'output', '--bands')
-        self.assert_png(self.root/'cubic'/'plots'/'pofk.png')
+                run(pofk, *self.files('gr', 'pofk'), '--bands', *bands)
+        run(pofk, *self.files('cubic', 'pofk'), '--reference', *self.files('gr', 'pofk'), '--bands',
+            '--out', self.root/'none')
+        self.assert_png(self.root/'none'/'pofk.png')
 
-    def test_missing_inputs_are_reported(self):
-        (self.root/'empty').mkdir()
-        for tool in (pofk, background, growth):
-            with self.subTest(tool=tool.__name__), self.assertRaises(SystemExit):
-                run(tool, self.root/'empty')
-        with self.assertRaises(SystemExit):
-            run(pofk, self.root/'cubic'/'output', '--reference', self.root/'empty')
+    def test_missing_or_unreadable_inputs_are_reported(self):
+        for tool, name in ((pofk, 'pofk'), (background, 'background'), (growth, 'growth')):
+            with self.subTest(tool=name):
+                other = self.files('gr', 'pofk' if name == 'background' else 'background')[0]
+                for argv in ([self.root/'absent.txt'], [self.root/'gr'/'output'], [other]):
+                    with self.assertRaises(SystemExit):
+                        run(tool, *argv, '--out', self.root/'plots')
+
+    def test_files_from_several_simulations_are_refused(self):
+        make_output(self.root/'cubic'/'output', 'new_cubic', scale=1.05)
+        for tool, name in ((pofk, 'pofk'), (background, 'background'), (growth, 'growth')):
+            with self.subTest(tool=name):
+                with self.assertRaises(SystemExit):
+                    run(tool, *self.files('cubic', name), '--out', self.root/'plots')
+                new = [path for path in self.files('cubic', name) if '_new_cubic' in path.name]
+                self.assertEqual(run(tool, *new, '--out', self.root/'plots'), 0)
 
     def test_redshift_selection(self):
-        self.assertEqual(list(pofk.spectra(self.root/'gr'/'output', [0.])), ['0.000'])
-        self.assertEqual(list(pofk.spectra(self.root/'gr'/'output')), ['1.000', '0.000'])
+        files = self.files('gr', 'pofk')
+        self.assertEqual(pofk.spectra(files, None, [0.])[0], 'gr')
+        self.assertEqual(list(pofk.spectra(files, None, [0.])[1]), ['0.000'])
+        self.assertEqual(list(pofk.spectra(files, None)[1]), ['1.000', '0.000'])
 
     def test_selected_wavenumbers_and_unmatched_reference(self):
-        run(growth, self.root/'cubic'/'output', '--reference', self.root/'gr'/'output',
+        run(growth, *self.files('cubic', 'growth'), '--reference', *self.files('gr', 'growth'),
             '--wavenumbers', '0.1', '--out', self.root/'one-k')
         self.assert_png(self.root/'one-k'/'growth.png')
         with self.assertRaises(SystemExit):
-            run(growth, self.root/'cubic'/'output', '--wavenumbers', '5')
+            run(growth, *self.files('cubic', 'growth'), '--wavenumbers', '5', '--out', self.root/'one-k')
 
     def test_header_names_keep_units(self):
         table = read_table(self.root/'gr'/'output'/'pofk_gr_cb_z0.000.txt')
