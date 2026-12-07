@@ -45,16 +45,18 @@ reference, each panel overlays the run (solid blue) and the reference (dashed or
 P(k) and growth get one panel per redshift or k, and ratio panels (the boost P/P_GR,
 H/H_GR, D1/D1_GR) show ±1% and ±2.5% bands. `--redshifts` and `--wavenumbers` select
 which redshifts or k values to plot. Each tool also runs on its own and takes the
-files themselves: `hicola_plot_pofk` and `hicola_plot_growth` take a run's P(k) or
-growth files, `hicola_plot_background` takes one `cosmology_*.txt` per run, and
-`hicola_plot_frontend` takes one `EXPANSION:FORCE` pair per model, the two files joined
-by a colon. The background and frontend tools draw several runs in shades of one colour
-against the reference, with `--label` giving one name each. `--reference` takes the
-matching files (for the frontend, one `EXPANSION:FORCE` pair) of the reference run:
+files themselves. `hicola_plot_pofk` and `hicola_plot_growth` take one argument per run:
+its P(k) or growth files as a quoted wildcard, which the tool expands (so the same command
+works in Windows shells). `hicola_plot_background` takes one `cosmology_*.txt` per run, and
+`hicola_plot_frontend` one `EXPANSION:FORCE` pair per model, the two files joined by a
+colon. Several runs are drawn in shades of one colour against the reference, with
+`--label` giving one name each; for P(k) one run is drawn on a single axis coloured by
+redshift and several runs get one panel per redshift. `--reference` takes the reference
+run's files in the same form:
 
 ```sh
-hicola_plot_pofk example-output/cubic_galileon/output/pofk_*_z*.txt \
-  --reference example-output/gr/output/pofk_*_z*.txt --bands 0.01 0.025 --out plots
+hicola_plot_pofk "example-output/cubic_galileon/output/pofk_*_z*.txt" \
+  --reference "example-output/gr/output/pofk_*_z*.txt" --bands 0.01 0.025 --out plots
 ```
 
 `--out` names the figure file, for example `--out figures/pofk-cubic.pdf`, whose ending

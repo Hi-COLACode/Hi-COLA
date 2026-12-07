@@ -1,5 +1,7 @@
 """Arguments, style, table reading and ratio bands shared by the hicola_plot_* tools."""
 import argparse
+import glob
+import os
 from contextlib import contextmanager
 import logging
 from pathlib import Path
@@ -85,6 +87,80 @@ def checked_table(path, tool, required):
     if missing:
         tool.error(f'{path} has no {", ".join(missing)} column; is it the right file?')
     return table
+
+
+WILDCARDS = '*?['
+
+
+def expand(text, tool, option):
+    """The files one argument names: a file, or a wildcard the tool expands itself.
+
+    Expanding here rather than in the shell keeps one argument per run, and works in
+    Windows shells, which pass wildcards through unexpanded.
+    """
+    text = os.path.expanduser(str(text))
+    if not any(char in text for char in WILDCARDS):
+        return [existing(text, tool)]
+    paths = sorted(Path(path) for path in glob.glob(text))
+    if not paths:
+        tool.error(f'{text} in {option} matches no files')
+    return paths
+
+
+def runs_of(arguments, pattern, tool):
+    """Expand each input argument into the files of one run.
+
+    A wildcard the shell expanded (because it was not quoted) arrives as many single
+    files from one folder at different redshifts or k; that is refused, since each
+    would otherwise be taken for a separate run.
+    """
+    runs = [expand(text, tool, 'the input') for text in arguments]
+    literal = [text for text in arguments if not any(char in str(text) for char in WILDCARDS)]
+    if len(runs) > 1 and len(literal) == len(arguments):
+        folders = {}
+        for text in literal:
+            match = pattern.search(Path(text).name)
+            folders.setdefault(Path(text).resolve().parent, set()).add(match[1] if match else text)
+        if any(len(values) > 1 for values in folders.values()):
+            tool.error('Several files from one folder were given as separate runs; quote each run\'s '
+                       'wildcard, for example "run/pofk_*_z*.txt", so the tool expands it')
+    return runs
+
+
+def reference_files(arguments, tool):
+    """The reference run's files: its arguments, expanded, together form one run."""
+    return [path for text in arguments for path in expand(text, tool, '--reference')]
+
+
+def run_labels(tool, args, runs):
+    """One label per run: from --label, else each run's folder name."""
+    labels = args.label or [run_name(files[0]) for files in runs]
+    if len(labels) != len(runs):
+        tool.error(f'--label gives {len(labels)} names for {len(runs)} runs')
+    return labels
+
+
+def legend(axis, labels, colors, args, reference=True, spare=False, extra=(), bands=None):
+    """A legend naming the runs, the dashed reference and the ratio bands.
+
+    ``extra`` handles go before the bands, which are listed when there is a reference
+    unless ``bands`` says otherwise. The legend goes in ``axis``: an otherwise empty
+    panel when ``spare``, else a data panel.
+    """
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+    handles = [Line2D([], [], color=color, label=label) for label, color in zip(labels, colors)]
+    if reference:
+        handles.append(Line2D([], [], color=REFERENCE_COLOR, ls='--', label=args.reference_label))
+    handles += list(extra)
+    if reference if bands is None else bands:
+        handles += [Patch(color=color, label=f'±{100*band:g}%') for band, color in zip(args.bands, BAND_COLORS)]
+    if spare:
+        axis.set_visible(True)
+        axis.set_axis_off()
+        axis.legend(handles=handles, loc='center')
+    else:
+        axis.legend(handles=handles, loc='best')
 
 
 def keyed(paths, pattern, tool, option):

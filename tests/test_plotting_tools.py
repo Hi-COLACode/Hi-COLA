@@ -59,17 +59,21 @@ class PlottingToolTests(unittest.TestCase):
     def assert_png(self, path):
         self.assertTrue(path.read_bytes().startswith(b'\x89PNG'), path)
 
+    def paths(self, run, tool):
+        return sorted((self.root/run/'output').glob(PATTERNS[tool]))
+
     def files(self, run, tool):
-        files = sorted((self.root/run/'output').glob(PATTERNS[tool]))
-        # The background tool takes one file; the others take a run's set of files.
-        return files[:1] if tool == 'background' else files
+        """The arguments naming one run: one background file, or a quoted wildcard."""
+        if tool == 'background':
+            return self.paths(run, tool)[:1]
+        return [str(self.root/run/'output'/PATTERNS[tool])]
 
     def test_single_run_figures_are_labelled_from_the_run_folder(self):
         for tool, name in ((pofk, 'pofk'), (background, 'background'), (growth, 'growth')):
             with self.subTest(tool=name):
                 self.assertEqual(run(tool, *self.files('gr', name), '--out', self.root/'plots'), 0)
                 self.assert_png(self.root/'plots'/f'{name}.png')
-        self.assertEqual(common.run_name(self.files('gr', 'pofk')[0]), 'gr')
+        self.assertEqual(common.run_name(self.paths('gr', 'pofk')[0]), 'gr')
 
     def test_reference_runs_add_ratio_panels(self):
         for tool, name in ((pofk, 'pofk'), (background, 'background'), (growth, 'growth')):
@@ -129,13 +133,21 @@ class PlottingToolTests(unittest.TestCase):
                     with self.assertRaises(SystemExit):
                         run(tool, *argv, '--out', self.root/'plots')
 
-    def test_files_from_two_runs_at_the_same_redshift_or_k_are_refused(self):
+    def test_unquoted_wildcards_and_duplicate_tables_are_refused(self):
         for tool, name in ((pofk, 'pofk'), (growth, 'growth')):
-            with self.subTest(tool=name), self.assertRaises(SystemExit):
-                run(tool, *self.files('cubic', name), *self.files('gr', name), '--out', self.root/'plots')
+            with self.subTest(tool=name):
+                # A wildcard the shell expanded: one run's files arriving as separate arguments.
+                with self.assertRaises(SystemExit):
+                    run(tool, *self.paths('cubic', name), '--out', self.root/'plots')
+                # Two runs' files at the same redshift or k given as one reference.
+                with self.assertRaises(SystemExit):
+                    run(tool, *self.files('cubic', name), '--reference', *self.paths('cubic', name),
+                        *self.paths('gr', name), '--out', self.root/'plots')
+                with self.assertRaises(SystemExit):
+                    run(tool, str(self.root/'nothing'/'*.txt'), '--out', self.root/'plots')
 
     def test_redshift_selection(self):
-        files = self.files('gr', 'pofk')
+        files = self.paths('gr', 'pofk')
         self.assertEqual(list(pofk.spectra(files, None, [0.])), ['0.000'])
         self.assertEqual(list(pofk.spectra(files, None)), ['1.000', '0.000'])
 
@@ -171,16 +183,17 @@ class PlottingToolTests(unittest.TestCase):
                 run(background, *gr, '--out', out, *extra)
 
     def test_unmatched_redshifts_and_wavenumbers(self):
-        cubic_pofk, gr_pofk = self.files('cubic', 'pofk'), self.files('gr', 'pofk')
-        cubic_growth, gr_growth = self.files('cubic', 'growth'), self.files('gr', 'growth')
+        cubic_pofk, gr_pofk = self.paths('cubic', 'pofk'), self.paths('gr', 'pofk')
+        cubic_growth, gr_growth = self.paths('cubic', 'growth'), self.paths('gr', 'growth')
         with self.assertRaises(SystemExit):
-            run(pofk, *cubic_pofk, '--redshifts', '5', '--out', self.root/'none.png')
+            run(pofk, *self.files('cubic', 'pofk'), '--redshifts', '5', '--out', self.root/'none.png')
         # A reference sharing no redshift or k with the run cannot be compared.
         for tool, files, reference in ((pofk, cubic_pofk[:1], gr_pofk[1:]), (growth, cubic_growth[:1], gr_growth[1:])):
             with self.subTest(tool=tool.__name__), self.assertRaises(SystemExit):
                 run(tool, *files, '--reference', *reference, '--out', self.root/'none.png')
         # A reference missing some of them is plotted where it overlaps, with a warning.
-        for tool, files, reference in ((pofk, cubic_pofk, gr_pofk[:1]), (growth, cubic_growth, gr_growth[:1])):
+        for tool, files, reference in ((pofk, self.files('cubic', 'pofk'), gr_pofk[:1]),
+                                       (growth, self.files('cubic', 'growth'), gr_growth[:1])):
             with self.subTest(tool=tool.__name__), self.assertLogs(level='WARNING'):
                 self.assertEqual(run(tool, *files, '--reference', *reference,
                                      '--out', self.root/f'{tool.__name__}.png'), 0)
@@ -192,8 +205,8 @@ class PlottingToolTests(unittest.TestCase):
             for wavenumber in k:
                 write(self.root/'many'/name/f'gravitymodel_{name}_k{wavenumber}.txt', 'a GeffG(a,k) GG4_GN(a) D1(a,k)',
                       (a, 1+0*a, 1+0*a, a))
-        files = {name: sorted((self.root/'many'/name).glob('*.txt')) for name in ('gr', 'cubic')}
-        self.assertEqual(run(growth, *files['cubic'], '--reference', *files['gr'],
+        files = {name: str(self.root/'many'/name/'*.txt') for name in ('gr', 'cubic')}
+        self.assertEqual(run(growth, files['cubic'], '--reference', files['gr'],
                              '--out', self.root/'many.png'), 0)
         self.assert_png(self.root/'many.png')
 
@@ -253,6 +266,20 @@ class PlottingToolTests(unittest.TestCase):
         self.assert_png(self.root/'several.png')
         with self.assertRaises(SystemExit):
             run(background, *runs, '--label', 'only one', '--out', self.root/'several.png')
+
+    def test_several_runs_of_pofk_and_growth(self):
+        make_output(self.root/'more'/'output', 'more', scale=1.05)
+        for tool, name in ((pofk, 'pofk'), (growth, 'growth')):
+            with self.subTest(tool=name):
+                both = [*self.files('cubic', name), *self.files('more', name)]
+                self.assertEqual(run(tool, *both, '--reference', *self.files('gr', name),
+                                     '--label', 'a', 'b', '--out', self.root/f'{name}-both.png'), 0)
+                self.assertEqual(run(tool, *both, '--out', self.root/f'{name}-alone.png'), 0)
+                with self.assertRaises(SystemExit):
+                    run(tool, *both, '--label', 'one', '--out', self.root/f'{name}-both.png')
+        # The reference may also be given as a list of files.
+        self.assertEqual(run(pofk, *self.files('cubic', 'pofk'), '--reference', *self.paths('gr', 'pofk'),
+                             '--out', self.root/'list.png'), 0)
 
     def test_header_names_keep_units(self):
         table = read_table(self.root/'gr'/'output'/'pofk_gr_cb_z0.000.txt')

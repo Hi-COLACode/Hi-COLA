@@ -120,13 +120,16 @@ def plot_case(source, folder, reference=None):
     """
     files = {'pofk': 'pofk_*_z*.txt', 'background': 'cosmology_*.txt', 'growth': 'gravitymodel_*_k*.txt'}
     for tool, pattern in files.items():
-        inputs = sorted((folder/'output').glob(pattern))
-        if not inputs:
+        if not any((folder/'output').glob(pattern)):
             # Runs without power spectrum outputs have no pofk files to plot.
             continue
-        argv = [f'hicola_plot_{tool}', *inputs, '--out', folder/'plots', '--label', folder.name]
+        # The tools expand each run's wildcard themselves; the background tool takes one file.
+        def files(case):
+            return next((case/'output').glob(pattern)) if tool == 'background' else case/'output'/pattern
+
+        argv = [f'hicola_plot_{tool}', files(folder), '--out', folder/'plots', '--label', folder.name]
         if reference is not None:
-            argv += ['--reference', *sorted((reference/'output').glob(pattern)), '--reference-label', reference.name]
+            argv += ['--reference', files(reference), '--reference-label', reference.name]
         command(argv, source, folder/'plots'/f'{tool}.log')
 
 
