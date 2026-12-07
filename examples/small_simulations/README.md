@@ -56,7 +56,9 @@ hicola_plot_pofk example-output/cubic_galileon/output/pofk_*_z*.txt \
   --reference example-output/gr/output/pofk_*_z*.txt --bands 0.01 0.025 --out plots
 ```
 
-Figures go to `--out`, by default `plots/` in the current folder. Titles use the
+`--out` names the figure file, for example `--out figures/pofk-cubic.pdf`, whose ending
+sets the format; given a folder instead, the figure is saved there as `<tool>.png` (or
+the `--format` chosen). The default is `plots/` in the current folder. Titles use the
 folder holding the files (or, for the frontend, the expansion file name) unless
 `--label` and `--reference-label` are given.
 `--bands` takes at most two fractions; give it no values to draw none. Run any tool

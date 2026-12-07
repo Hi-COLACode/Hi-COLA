@@ -143,6 +143,16 @@ class PlottingToolTests(unittest.TestCase):
         self.assertEqual(common.subscript(r'$\Lambda$CDM'), r'{\Lambda\mathrm{CDM}}')
         self.assertEqual(common.subscript('f_phi 1'), r'{\mathrm{f\_phi\ 1}}')
 
+    def test_out_can_name_the_figure_file(self):
+        gr = self.files('gr', 'background')
+        self.assertEqual(run(background, *gr, '--out', self.root/'flat'/'background-gr.pdf'), 0)
+        self.assertTrue((self.root/'flat'/'background-gr.pdf').read_bytes().startswith(b'%PDF'))
+        self.assertEqual(run(background, *gr, '--out', self.root/'flat'/'b.png', '--format', 'png'), 0)
+        self.assert_png(self.root/'flat'/'b.png')
+        for out, extra in ((self.root/'flat'/'b.png', ['--format', 'pdf']), (self.root/'flat'/'b.jpg', [])):
+            with self.subTest(out=out.name), self.assertRaises(SystemExit):
+                run(background, *gr, '--out', out, *extra)
+
     def test_header_names_keep_units(self):
         table = read_table(self.root/'gr'/'output'/'pofk_gr_cb_z0.000.txt')
         self.assertEqual(list(table), ['k (h/Mpc)', 'Pcb(k) (Mpc/h)^3',

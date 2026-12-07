@@ -14,6 +14,7 @@ INK = '#52514e'
 # Inner (narrower) band is darker, as in the Hi-COLA papers' grey accuracy bands.
 BAND_COLORS = ('#c9c8c3', '#e6e5e1')
 MAX_BANDS = 2
+FORMATS = ('png', 'pdf', 'svg')
 DEFAULT_BANDS = (0.01, 0.025)
 
 
@@ -26,8 +27,10 @@ def parser(description):
     tool.add_argument('--label', help='Run name used in titles (default: from the input file names or folder)')
     tool.add_argument('--reference-label', help='Reference name used in labels (default: as for --label)')
     tool.add_argument('--out', type=Path, default=Path('plots'),
-                      help='Folder for the figure (default: plots/ in the current folder)')
-    tool.add_argument('--format', default='png', choices=('png', 'pdf', 'svg'))
+                      help='Figure file, for example figures/pofk-f1p0.pdf, whose ending sets the format; '
+                           'or a folder for <tool>.<format> (default: plots/ in the current folder)')
+    tool.add_argument('--format', choices=FORMATS,
+                      help='Format when --out is a folder (default: png)')
     tool.add_argument('--title', action=argparse.BooleanOptionalAction, default=True,
                       help='Draw a title above the figure (default: yes; use --no-title when a caption describes it)')
     return tool
@@ -40,6 +43,16 @@ def parse(tool, argv=None):
     if any(band <= 0 for band in args.bands):
         tool.error('--bands values must be positive fractions, for example 0.01')
     args.bands = sorted(args.bands)
+    ending = args.out.suffix.lower().lstrip('.')
+    if ending in FORMATS:
+        if args.format not in (None, ending):
+            tool.error(f'--format {args.format} does not match --out {args.out}')
+        args.format = ending
+    elif ending:
+        tool.error(f'--out {args.out} must end in one of {", ".join("." + f for f in FORMATS)}, '
+                   'or be a folder')
+    else:
+        args.format = args.format or 'png'
     logging.debug('Plot arguments: %s', args)
     return args
 
@@ -255,8 +268,9 @@ def up_to_today(table):
 
 
 def save(figure, args, name):
-    args.out.mkdir(parents=True, exist_ok=True)
-    path = args.out/f'{name}.{args.format}'
+    """Save to --out when it names a file, else to <name>.<format> inside the --out folder."""
+    path = args.out if args.out.suffix else args.out/f'{name}.{args.format}'
+    path.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(path)
     print(path)
     return path
