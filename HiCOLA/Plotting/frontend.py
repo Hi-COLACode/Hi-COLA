@@ -15,10 +15,10 @@ EXPANSION = ('a', 'E', "E'/E")
 FORCE = ('a', 'screening coefficient', 'coupling', 'G$_{G4}$ / G$_N$')
 
 
-def tables(expansion, force, tool):
-    """Read a model's expansion and force tables."""
-    return (common.read_table(common.existing(expansion, tool), EXPANSION),
-            common.read_table(common.existing(force, tool), FORCE))
+def tables(expansion, force, tool, a_range=None):
+    """Read a model's expansion and force tables, keeping rows inside ``a_range``."""
+    return (common.within(common.read_table(common.existing(expansion, tool), EXPANSION), a_range),
+            common.within(common.read_table(common.existing(force, tool), FORCE), a_range))
 
 
 def model_name(expansion):
@@ -44,15 +44,17 @@ def main(argv=None):
                       help='The *_expansion.txt of a reference model; needs --reference-force')
     tool.add_argument('--reference-force', type=Path, metavar='FILE',
                       help='The *_force.txt of a reference model; needs --reference-expansion')
+    common.add_a_range(tool)
     args = common.parse(tool, argv)
+    common.check_a_range(tool, args)
     if (args.reference_expansion is None) != (args.reference_force is None):
         tool.error('--reference-expansion and --reference-force must be given together')
     args.reference = args.reference_expansion is not None
-    expansion, force = tables(args.expansion, args.force, tool)
+    expansion, force = tables(args.expansion, args.force, tool, args.a_range)
     args.label = args.label or model_name(args.expansion)
     reference_expansion = reference_force = None
     if args.reference:
-        reference_expansion, reference_force = tables(args.reference_expansion, args.reference_force, tool)
+        reference_expansion, reference_force = tables(args.reference_expansion, args.reference_force, tool, args.a_range)
         args.reference_label = args.reference_label or model_name(args.reference_expansion)
     force_names = [name for name in FORCE[1:] if name in force]
     with common.style() as plt:

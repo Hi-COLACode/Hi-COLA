@@ -23,15 +23,15 @@ def tables(paths, tool, option='the input'):
     return dict(sorted(found.items(), key=lambda item: float(item[0])))
 
 
-def read(path):
-    return common.up_to_today(common.read_table(path))
+def read(path, a_range=None):
+    return common.within(common.up_to_today(common.read_table(path)), a_range)
 
 
 def single(plt, runs, args):
     """D1 and G_eff/G of one run, one line per k, darker for larger k."""
     figure, axes = plt.subplots(1, 2, figsize=(12, 4.5))
     for (k, path), color in zip(runs.items(), common.sequential(len(runs))):
-        run = read(path)
+        run = read(path, args.a_range)
         label = f'k = {float(k):g} h/Mpc'
         axes[0].loglog(run['a'], run[D1], color=color, label=label)
         axes[1].semilogx(run['a'], run[GEFF], color=color, label=label)
@@ -47,7 +47,7 @@ def compared(plt, runs, references, shared, args):
     figure, cells, ncolumns, spare = common.grid(plt, len(shared), 3, (2, 1, 1.4), (3.8, 6.5), max_columns=4)
     for index, (k, (top, middle, bottom)) in enumerate(zip(shared, cells)):
         last_row = index+ncolumns >= len(shared)
-        run, reference = read(runs[k]), read(references[k])
+        run, reference = read(runs[k], args.a_range), read(references[k], args.a_range)
         common.overlay(top, 'loglog', run['a'], run[D1], reference['a'], reference[D1])
         middle.semilogx(run['a'], run[D1]/common.interpolate_on(run['a'], reference['a'], reference[D1]),
                         color=common.RUN_COLOR)
@@ -73,7 +73,9 @@ def main(argv=None):
                       help='The same files from a reference run (for example GR); adds ratio panels')
     tool.add_argument('--wavenumbers', type=float, nargs='+', metavar='K',
                       help='Only plot these k values in h/Mpc (default: all)')
+    common.add_a_range(tool)
     args = common.parse(tool, argv)
+    common.check_a_range(tool, args)
 
     def chosen(found):
         if args.wavenumbers is None:

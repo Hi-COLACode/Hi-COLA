@@ -61,6 +61,8 @@ sets the format; given a folder instead, the figure is saved there as `<tool>.pn
 the `--format` chosen). The default is `plots/` in the current folder. Titles use the
 folder holding the files (or, for the frontend, the expansion file name) unless
 `--label` and `--reference-label` are given.
+`--a-range MIN MAX` limits the background, growth and frontend figures to those scale
+factors, for example `--a-range 1e-3 1` when a table does not describe earlier times.
 `--bands` takes at most two fractions; give it no values to draw none. Run any tool
 with `--help` for its options. Frontend plots are written to
 `frontend/<model>/plots/`.

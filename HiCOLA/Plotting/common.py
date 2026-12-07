@@ -271,6 +271,26 @@ def interpolate_on(x, reference_x, reference_y):
     return np.interp(np.log(x), log_x, reference_y, left=np.nan, right=np.nan)
 
 
+def add_a_range(tool):
+    """Add --a-range to a tool that plots against the scale factor."""
+    tool.add_argument('--a-range', type=float, nargs=2, metavar=('MIN', 'MAX'),
+                      help='Only plot scale factors from MIN to MAX, for example 1e-3 1 to leave out '
+                           'early times a table does not describe (default: all of each table)')
+
+
+def check_a_range(tool, args):
+    if args.a_range is not None and not 0 < args.a_range[0] < args.a_range[1]:
+        tool.error('--a-range needs 0 < MIN < MAX')
+
+
+def within(table, a_range):
+    """Keep rows whose scale factor lies in ``a_range`` (all rows when it is None)."""
+    if a_range is None:
+        return table
+    keep = (table['a'] >= a_range[0]*(1-1e-12)) & (table['a'] <= a_range[1]*(1+1e-12))
+    return {name: values[keep] for name, values in table.items()}
+
+
 def up_to_today(table):
     """Keep rows with a <= 1; backend tables continue past today only for interpolation."""
     keep = table['a'] <= 1+1e-12

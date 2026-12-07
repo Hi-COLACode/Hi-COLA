@@ -210,6 +210,24 @@ class PlottingToolTests(unittest.TestCase):
         self.assertIn(1., omega.get_yticks())
         plt.close('all')
 
+    def test_a_range_limits_the_plotted_scale_factors(self):
+        table = {'a': np.array([1e-4, 1e-3, 1e-2, 1.]), 'H/H0': np.arange(4.)}
+        np.testing.assert_array_equal(common.within(table, (1e-3, 1e-2))['a'], [1e-3, 1e-2])
+        self.assertIs(common.within(table, None), table)
+        make_frontend(self.root/'frontend'/'cubic', 'cubic')
+        folder = self.root/'frontend'/'cubic'
+        for tool, argv in ((background, self.files('cubic', 'background')),
+                           (growth, self.files('cubic', 'growth')),
+                           (frontend, ['--expansion', folder/'cubic_test_expansion.txt',
+                                       '--force', folder/'cubic_test_force.txt'])):
+            with self.subTest(tool=tool.__name__):
+                self.assertEqual(run(tool, *argv, '--a-range', '1e-3', '1', '--out', self.root/'r.png'), 0)
+                for bad in (['1', '1e-3'], ['0', '1']):
+                    with self.assertRaises(SystemExit):
+                        run(tool, *argv, '--a-range', *bad, '--out', self.root/'r.png')
+        with self.assertRaises(SystemExit):
+            run(background, *self.files('cubic', 'background'), '--a-range', '2', '3', '--out', self.root/'r.png')
+
     def test_header_names_keep_units(self):
         table = read_table(self.root/'gr'/'output'/'pofk_gr_cb_z0.000.txt')
         self.assertEqual(list(table), ['k (h/Mpc)', 'Pcb(k) (Mpc/h)^3',

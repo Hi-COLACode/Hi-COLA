@@ -16,8 +16,11 @@ FRACTION_RANGE = (-.1, 1.1)
 SUBSCRIPTS = {'M': 'm', 'R': 'r', 'Nu': '\\nu', 'MNu': 'm\\nu', 'Lambda': '\\Lambda'}
 
 
-def table(path, tool):
-    return common.up_to_today(common.checked_table(path, tool, ('a', 'H/H0', 'dlogH/dloga')))
+def table(path, tool, a_range=None):
+    table = common.within(common.up_to_today(common.checked_table(path, tool, ('a', 'H/H0', 'dlogH/dloga'))), a_range)
+    if not len(table['a']):
+        tool.error(f'{path} has no rows in --a-range')
+    return table
 
 
 def fractions(table):
@@ -32,12 +35,14 @@ def main(argv=None):
     tool.add_argument('--reference', type=Path, metavar='FILE',
                       help='The cosmology_*.txt file of a reference run (for example GR); '
                            'adds a panel showing H/H_ref')
+    common.add_a_range(tool)
     args = common.parse(tool, argv)
-    run = table(args.input, tool)
+    common.check_a_range(tool, args)
+    run = table(args.input, tool, args.a_range)
     args.label = args.label or common.run_name(args.input)
     reference = None
     if args.reference:
-        reference = table(args.reference, tool)
+        reference = table(args.reference, tool, args.a_range)
         args.reference_label = args.reference_label or common.run_name(args.reference)
     a = run['a']
     with common.style() as plt:
