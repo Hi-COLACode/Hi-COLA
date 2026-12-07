@@ -180,6 +180,19 @@ class PlottingToolTests(unittest.TestCase):
                              '--out', self.root/'many.png'), 0)
         self.assert_png(self.root/'many.png')
 
+    def test_ratios_only_where_the_reference_has_data(self):
+        a = np.geomspace(1e-4, 1, 9)
+        reference = np.geomspace(1e-3, 1, 7)
+        ratio = common.interpolate_on(a, reference, reference**-2)
+        self.assertTrue(np.all(np.isnan(ratio[a < 1e-3*(1-1e-12)])))
+        np.testing.assert_allclose(ratio[a >= 1e-3*(1-1e-12)], a[a >= 1e-3*(1-1e-12)]**-2, rtol=1e-12)
+        late = np.geomspace(1e-3, 1, 50)
+        write(self.root/'late'/'cosmology_late.txt', 'a H/H0 dlogH/dloga OmegaM OmegaLambda',
+              (late, np.sqrt(.3/late**3+.7), -1.5+0*late, .3/late**3/(.3/late**3+.7), .7/(.3/late**3+.7)))
+        self.assertEqual(run(background, *self.files('cubic', 'background'), '--reference',
+                             self.root/'late'/'cosmology_late.txt', '--out', self.root/'late.png'), 0)
+        self.assert_png(self.root/'late.png')
+
     def test_header_names_keep_units(self):
         table = read_table(self.root/'gr'/'output'/'pofk_gr_cb_z0.000.txt')
         self.assertEqual(list(table), ['k (h/Mpc)', 'Pcb(k) (Mpc/h)^3',

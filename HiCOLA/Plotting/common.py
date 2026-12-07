@@ -256,9 +256,19 @@ def grid(plt, count, rows_per_cell, height_ratios, cell_size, max_columns=3):
 
 
 def interpolate_on(x, reference_x, reference_y):
-    """Evaluate a reference column on another run's grid, interpolating in log x."""
+    """Evaluate a reference column on another run's grid, interpolating in log x.
+
+    Positive columns (H, E, D1, P) are interpolated in log y as well: they follow power
+    laws in a or k, which linear interpolation between grid points would bend into a
+    zig-zag in the ratio. Outside the reference's x range the result is NaN, so ratios
+    are drawn only where both runs have data rather than against a reference held at
+    its end values.
+    """
     order = np.argsort(reference_x)
-    return np.interp(np.log(x), np.log(reference_x[order]), reference_y[order])
+    log_x, reference_y = np.log(reference_x[order]), reference_y[order]
+    if np.all(reference_y > 0):
+        return np.exp(np.interp(np.log(x), log_x, np.log(reference_y), left=np.nan, right=np.nan))
+    return np.interp(np.log(x), log_x, reference_y, left=np.nan, right=np.nan)
 
 
 def up_to_today(table):
