@@ -53,7 +53,7 @@ fig, ax = plt.subplots()
 ax.plot(phiprime_arr, fried_plot,label='friedman RHS')
 ax.plot(phiprime_arr, fried_sub_plot, label='friedmann cubic RHS')
 ax.plot(phiprime_arr, np.zeros(len(phiprime_arr)),linestyle='--')
-ax.set_xlabel('$\phi\'_0$')
+ax.set_xlabel(r"$\phi'_0$")
 ax.legend()
 fig.show()
 
