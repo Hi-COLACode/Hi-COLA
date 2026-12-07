@@ -75,13 +75,13 @@ def main(argv=None):
             a = expansion['a']
             axes['ratio'].semilogx(a, expansion['E']/common.interpolate_on(
                 a, reference_expansion['a'], reference_expansion['E']), color=common.RUN_COLOR)
-            common.ratio_axis(axes['ratio'], args.bands, f'E / E$_{{\\rm {args.reference_label}}}$')
+            common.ratio_axis(axes['ratio'], args.bands, f'E / E$_{common.subscript(args.reference_label)}$')
             axes['E'].sharex(axes['ratio'])
             axes['E'].tick_params(labelbottom=False)
-            common.comparison_legend(figure, args)
-            figure.suptitle(f'{args.label} and {args.reference_label}: frontend expansion and force tables')
+            common.comparison_legend(axes['E'], args)
+            common.title(figure, args, f'{args.label} and {args.reference_label}: frontend expansion and force tables')
         else:
-            figure.suptitle(f'{args.label}: frontend expansion and force tables')
+            common.title(figure, args, f'{args.label}: frontend expansion and force tables')
         for name in ('ratio' if args.reference else 'E', 'dE', *force_names):
             axes[name].set_xlabel('a')
         common.save(figure, args, 'frontend')

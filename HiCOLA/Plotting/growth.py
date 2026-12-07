@@ -38,28 +38,31 @@ def single(plt, runs, args):
     axes[0].set(xlabel='a', ylabel='D$_1$(a, k)')
     axes[1].set(xlabel='a', ylabel='G$_{\\rm eff}$ / G')
     axes[1].legend()
-    figure.suptitle(f'{args.label}: linear growth')
+    common.title(figure, args, f'{args.label}: linear growth')
     return figure
 
 
 def compared(plt, runs, references, shared, args):
     """One column of D1, D1 ratio and G_eff/G panels per shared k."""
-    figure, cells = common.grid(plt, len(shared), 3, (2, 1, 1.4), (4.2, 7.5), max_columns=4)
+    figure, cells, ncolumns, spare = common.grid(plt, len(shared), 3, (2, 1, 1.4), (3.8, 6.5), max_columns=4)
     for index, (k, (top, middle, bottom)) in enumerate(zip(shared, cells)):
+        last_row = index+ncolumns >= len(shared)
         run, reference = read(runs[k]), read(references[k])
         common.overlay(top, 'loglog', run['a'], run[D1], reference['a'], reference[D1])
         middle.semilogx(run['a'], run[D1]/common.interpolate_on(run['a'], reference['a'], reference[D1]),
                         color=common.RUN_COLOR)
-        first = index % 4 == 0
-        common.ratio_axis(middle, args.bands, f'D$_1$ / D$_{{1,\\rm {args.reference_label}}}$' if first else '')
+        first = index % ncolumns == 0
+        common.ratio_axis(middle, args.bands, f'D$_1$ / D$_{{1,{common.subscript(args.reference_label)}}}$' if first else '')
         common.overlay(bottom, 'semilogx', run['a'], run[GEFF], reference['a'], reference[GEFF])
-        top.set_title(f'k = {float(k):g} h/Mpc')
+        top.text(.05, .92, f'k = {float(k):g} h/Mpc', transform=top.transAxes, va='top')
         if first:
             top.set_ylabel('D$_1$(a, k)')
             bottom.set_ylabel('G$_{\\rm eff}$ / G')
-        bottom.set_xlabel('a')
-    common.comparison_legend(figure, args)
-    figure.suptitle(f'{args.label} and {args.reference_label}: linear growth')
+        if last_row:
+            bottom.set_xlabel('a')
+    common.match_ylims([middle for _, middle, _ in cells])
+    common.comparison_legend(spare[0][0] if spare else cells[0][0], args, bool(spare))
+    common.title(figure, args, f'{args.label} and {args.reference_label}: linear growth')
     return figure
 
 

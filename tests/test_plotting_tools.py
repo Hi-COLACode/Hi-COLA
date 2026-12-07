@@ -129,6 +129,20 @@ class PlottingToolTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             run(growth, *self.files('cubic', 'growth'), '--wavenumbers', '5', '--out', self.root/'one-k')
 
+    def test_spare_panel_holds_the_legend_and_titles_are_optional(self):
+        for z in (2., 3., 4.):
+            write(self.root/'gr'/'output'/f'pofk_gr_cb_z{z:.3f}.txt', 'k P', (np.logspace(-1, 0, 8), np.ones(8)))
+            write(self.root/'cubic'/'output'/f'pofk_cubic_cb_z{z:.3f}.txt', 'k P', (np.logspace(-1, 0, 8), np.ones(8)))
+        self.assertEqual(run(pofk, *self.files('cubic', 'pofk'), '--reference', *self.files('gr', 'pofk'),
+                             '--label', '$f_\\phi$ = 1', '--reference-label', '$\\Lambda$CDM', '--no-title',
+                             '--out', self.root/'five'), 0)
+        self.assert_png(self.root/'five'/'pofk.png')
+
+    def test_reference_labels_become_safe_subscripts(self):
+        self.assertEqual(common.subscript('LCDM'), r'{\mathrm{LCDM}}')
+        self.assertEqual(common.subscript(r'$\Lambda$CDM'), r'{\Lambda\mathrm{CDM}}')
+        self.assertEqual(common.subscript('f_phi 1'), r'{\mathrm{f\_phi\ 1}}')
+
     def test_header_names_keep_units(self):
         table = read_table(self.root/'gr'/'output'/'pofk_gr_cb_z0.000.txt')
         self.assertEqual(list(table), ['k (h/Mpc)', 'Pcb(k) (Mpc/h)^3',

@@ -28,6 +28,8 @@ def parser(description):
     tool.add_argument('--out', type=Path, default=Path('plots'),
                       help='Folder for the figure (default: plots/ in the current folder)')
     tool.add_argument('--format', default='png', choices=('png', 'pdf', 'svg'))
+    tool.add_argument('--title', action=argparse.BooleanOptionalAction, default=True,
+                      help='Draw a title above the figure (default: yes; use --no-title when a caption describes it)')
     return tool
 
 
@@ -97,10 +99,11 @@ def style():
     plt = pyplot()
     from cycler import cycler
     with plt.rc_context({
-            'axes.prop_cycle': cycler(color=COLORS), 'axes.grid': True, 'grid.alpha': .25,
-            'axes.titlesize': 'medium', 'axes.labelsize': 'medium', 'font.size': 10,
-            'legend.fontsize': 'small', 'legend.frameon': False, 'lines.linewidth': 1.8,
-            'figure.dpi': 110, 'figure.constrained_layout.use': True, 'savefig.dpi': 110}):
+            'axes.prop_cycle': cycler(color=COLORS), 'axes.grid': True, 'grid.alpha': .2, 'grid.linewidth': .6,
+            'axes.titlesize': 'medium', 'axes.labelsize': 'medium', 'font.size': 11,
+            'xtick.direction': 'in', 'ytick.direction': 'in', 'xtick.top': True, 'ytick.right': True,
+            'legend.fontsize': 'medium', 'legend.frameon': False, 'lines.linewidth': 1.6,
+            'figure.dpi': 110, 'figure.constrained_layout.use': True, 'savefig.dpi': 300}):
         yield plt
 
 
@@ -157,27 +160,69 @@ def overlay(axis, method, x, y, reference_x, reference_y):
     getattr(axis, method)(reference_x, reference_y, color=REFERENCE_COLOR, ls='--')
 
 
-def comparison_legend(figure, args):
-    """One figure-level legend naming the two runs and the ratio bands."""
+def comparison_legend(axis, args, spare=False):
+    """A legend naming the two runs and the ratio bands.
+
+    It goes in ``axis``: an otherwise empty panel when ``spare``, else the first data panel.
+    """
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
     handles = [Line2D([], [], color=RUN_COLOR, label=args.label),
                Line2D([], [], color=REFERENCE_COLOR, ls='--', label=args.reference_label)]
     handles += [Patch(color=color, label=f'±{100*band:g}%') for band, color in zip(args.bands, BAND_COLORS)]
-    figure.legend(handles=handles, loc='outside lower center', ncol=len(handles))
+    if spare:
+        axis.set_visible(True)
+        axis.set_axis_off()
+        axis.legend(handles=handles, loc='center')
+    else:
+        axis.legend(handles=handles, loc='best')
+
+
+def title(figure, args, text):
+    """Draw the figure title unless --no-title was given."""
+    if args.title:
+        figure.suptitle(text)
+
+
+def match_ylims(axes):
+    """Give ratio panels one y range, so the size of a deviation reads the same in every panel."""
+    low = min(axis.get_ylim()[0] for axis in axes)
+    high = max(axis.get_ylim()[1] for axis in axes)
+    for axis in axes:
+        axis.set_ylim(low, high)
+
+
+def subscript(label):
+    """Mathtext for ``label`` as a subscript, for ratio axes such as P / P_ref.
+
+    A label written in mathtext (for example $\\Lambda$CDM) keeps its maths; plain text
+    is set upright, with underscores and other mathtext specials escaped.
+    """
+    parts = re.split(r'(\$[^$]*\$)', label)
+    text = ''.join(part[1:-1] if part.startswith('$') and part.endswith('$') and len(part) > 1
+                   else r'\mathrm{' + re.sub(r'([_#%&{}\\^~ ])', r'\\\1', part) + '}'
+                   for part in parts if part)
+    return '{' + text + '}'
+
+
+def redshift(z):
+    """Format a redshift from a file name, for example '0.500' as 'z = 0.5'."""
+    return f'z = {float(z):g}'
 
 
 def grid(plt, count, rows_per_cell, height_ratios, cell_size, max_columns=3):
     """Small multiples: ``count`` cells of ``rows_per_cell`` stacked panels, sharing x.
 
-    Returns the figure and a list of per-cell lists of axes; unused cells are hidden.
+    Columns are balanced across rows (four cells make a 2 x 2 grid), so at most the
+    last row has empty cells, which are hidden. Returns the figure, a list of
+    per-cell lists of axes, the number of columns, and the axes of the empty cells.
     """
-    columns = min(max_columns, count)
-    rows = -(-count//columns)
+    rows = -(-count//max_columns)
+    columns = -(-count//rows)
     figure, axes = plt.subplots(rows*rows_per_cell, columns, squeeze=False, sharex=True,
                                 figsize=(cell_size[0]*columns, cell_size[1]*rows),
                                 height_ratios=list(height_ratios)*rows)
-    cells = []
+    cells, spare = [], []
     for index in range(rows*columns):
         row, column = divmod(index, columns)
         cell = [axes[row*rows_per_cell+offset, column] for offset in range(rows_per_cell)]
@@ -186,7 +231,15 @@ def grid(plt, count, rows_per_cell, height_ratios, cell_size, max_columns=3):
         else:
             for axis in cell:
                 axis.set_visible(False)
-    return figure, cells
+            spare.append(cell)
+    for index, cell in enumerate(cells):
+        # x tick labels only where no cell sits below, so hidden cells leave none missing.
+        if index+columns < count:
+            for axis in cell:
+                axis.tick_params(labelbottom=False)
+        else:
+            cell[-1].tick_params(labelbottom=True)
+    return figure, cells, columns, spare
 
 
 def interpolate_on(x, reference_x, reference_y):

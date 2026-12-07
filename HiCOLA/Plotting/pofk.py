@@ -33,27 +33,32 @@ def single(plt, runs, args):
     """All redshifts of one run on one axis, darker for later outputs."""
     figure, axis = plt.subplots(figsize=(7, 5))
     for (z, path), color in zip(runs.items(), common.sequential(len(runs))):
-        axis.loglog(*columns(path), color=color, label=f'z = {z}')
-    axis.set(xlabel=K_LABEL, ylabel=P_LABEL, title=f'{args.label}: matter power spectrum')
-    axis.legend(title='Output', loc='upper left', bbox_to_anchor=(1.01, 1))
+        axis.loglog(*columns(path), color=color, label=common.redshift(z))
+    axis.set(xlabel=K_LABEL, ylabel=P_LABEL)
+    axis.legend(loc='lower left')
+    common.title(figure, args, f'{args.label}: matter power spectrum')
     return figure
 
 
 def compared(plt, runs, references, shared, args):
     """One panel pair per shared redshift: both spectra above, their ratio below."""
-    figure, cells = common.grid(plt, len(shared), 2, (2, 1), (4.6, 5))
+    figure, cells, ncolumns, spare = common.grid(plt, len(shared), 2, (2.2, 1), (3.8, 4.2))
     for index, (z, (top, bottom)) in enumerate(zip(shared, cells)):
+        first = index % ncolumns == 0
+        last_row = index+ncolumns >= len(shared)
         k, power = columns(runs[z])
         reference_k, reference_power = columns(references[z])
         common.overlay(top, 'loglog', k, power, reference_k, reference_power)
         bottom.semilogx(k, power/common.interpolate_on(k, reference_k, reference_power), color=common.RUN_COLOR)
-        common.ratio_axis(bottom, args.bands, f'P / P$_{{\\rm {args.reference_label}}}$' if index % 3 == 0 else '')
-        top.set_title(f'z = {z}')
-        if index % 3 == 0:
+        common.ratio_axis(bottom, args.bands, f'P / P$_{common.subscript(args.reference_label)}$' if first else '')
+        top.text(.95, .92, common.redshift(z), transform=top.transAxes, ha='right', va='top')
+        if first:
             top.set_ylabel(P_LABEL)
-        bottom.set_xlabel(K_LABEL)
-    common.comparison_legend(figure, args)
-    figure.suptitle(f'{args.label} and {args.reference_label}: matter power spectrum')
+        if last_row:
+            bottom.set_xlabel(K_LABEL)
+    common.match_ylims([bottom for _, bottom in cells])
+    common.comparison_legend(spare[0][0] if spare else cells[0][0], args, bool(spare))
+    common.title(figure, args, f'{args.label} and {args.reference_label}: matter power spectrum')
     return figure
 
 

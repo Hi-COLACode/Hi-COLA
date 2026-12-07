@@ -64,13 +64,13 @@ def main(argv=None):
         if reference:
             axes['ratio'].semilogx(a, run['H/H0']/common.interpolate_on(a, reference['a'], reference['H/H0']),
                                    color=common.RUN_COLOR)
-            common.ratio_axis(axes['ratio'], args.bands, f'H / H$_{{\\rm {args.reference_label}}}$')
+            common.ratio_axis(axes['ratio'], args.bands, f'H / H$_{common.subscript(args.reference_label)}$')
             axes['H'].sharex(axes['ratio'])
             axes['H'].tick_params(labelbottom=False)
-            common.comparison_legend(figure, args)
-            figure.suptitle(f'{args.label} and {args.reference_label}: background')
+            common.comparison_legend(axes['H'], args)
+            common.title(figure, args, f'{args.label} and {args.reference_label}: background')
         else:
-            figure.suptitle(f'{args.label}: background')
+            common.title(figure, args, f'{args.label}: background')
         for name in ('ratio' if reference else 'H', 'dlogH', 'omega'):
             axes[name].set_xlabel('a')
         common.save(figure, args, 'background')
