@@ -222,7 +222,8 @@ class PlottingToolTests(unittest.TestCase):
                                        '--force', folder/'cubic_test_force.txt'])):
             with self.subTest(tool=tool.__name__):
                 self.assertEqual(run(tool, *argv, '--a-range', '1e-3', '1', '--out', self.root/'r.png'), 0)
-                for bad in (['1', '1e-3'], ['0', '1']):
+                self.assertEqual(run(tool, *argv, '--a-range', '1e-3', '--out', self.root/'r.png'), 0)
+                for bad in (['1', '1e-3'], ['0', '1'], ['2'], ['1e-3', '0.1', '1']):
                     with self.assertRaises(SystemExit):
                         run(tool, *argv, '--a-range', *bad, '--out', self.root/'r.png')
         with self.assertRaises(SystemExit):

@@ -273,14 +273,21 @@ def interpolate_on(x, reference_x, reference_y):
 
 def add_a_range(tool):
     """Add --a-range to a tool that plots against the scale factor."""
-    tool.add_argument('--a-range', type=float, nargs=2, metavar=('MIN', 'MAX'),
-                      help='Only plot scale factors from MIN to MAX, for example 1e-3 1 to leave out '
-                           'early times a table does not describe (default: all of each table)')
+    tool.add_argument('--a-range', type=float, nargs='+', metavar='A',
+                      help='Only plot scale factors from MIN to MAX, given as "MIN MAX", or as "MIN" '
+                           'for MIN to today (a = 1); for example 1e-3 leaves out early times a table '
+                           'does not describe (default: all of each table up to today)')
 
 
 def check_a_range(tool, args):
-    if args.a_range is not None and not 0 < args.a_range[0] < args.a_range[1]:
-        tool.error('--a-range needs 0 < MIN < MAX')
+    if args.a_range is None:
+        return
+    if len(args.a_range) > 2:
+        tool.error('--a-range takes MIN, or MIN and MAX')
+    if len(args.a_range) == 1:
+        args.a_range.append(1.)
+    if not 0 < args.a_range[0] < args.a_range[1]:
+        tool.error('--a-range needs 0 < MIN < MAX (MAX is 1 when only MIN is given)')
 
 
 def within(table, a_range):
