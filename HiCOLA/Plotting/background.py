@@ -5,7 +5,7 @@ the runs (solid) and the reference run (dashed), and a panel under H/H0 shows H/
 with up to two fractional bands around 1. For one run, density fractions keep one colour
 per component, so the run and reference differ by line style only. For several runs,
 each run has one shade of blue, light to dark in input order, and the fraction panel
-shows each run's matter fraction.
+uses line style for the component.
 """
 from pathlib import Path
 import sys
@@ -15,6 +15,8 @@ import numpy as np
 from HiCOLA.Plotting import common
 
 FRACTION_RANGE = (-.1, 1.1)
+# Line styles telling components apart when colour identifies the run.
+COMPONENT_STYLES = ('-', '--', ':', '-.', (0, (5, 1, 1, 1, 1, 1)))
 SUBSCRIPTS = {'M': 'm', 'R': 'r', 'Nu': '\\nu', 'MNu': 'm\\nu', 'Lambda': '\\Lambda'}
 
 
@@ -83,14 +85,18 @@ def main(argv=None):
         axes['H'].set_ylabel('H / H$_0$')
         axes['dlogH'].set_ylabel('d ln H / d ln a')
         if several:
-            # All components of every run would overlap; the matter fraction of each run
-            # shows how the dark energy share changes between them.
-            for run, color in zip(runs, colors):
-                axes['omega'].semilogx(run['a'], run['OmegaM'], color=color)
-            if reference and 'OmegaM' in reference:
-                axes['omega'].semilogx(reference['a'], reference['OmegaM'], color=common.REFERENCE_COLOR, ls='--')
+            # Colour identifies the run (the reference in its own colour) and line style the
+            # component, so each run's fractions read as one family of curves.
+            from matplotlib.lines import Line2D
+            names = fractions(runs[0])[:len(COMPONENT_STYLES)]
+            for run, color in zip([*runs, *([reference] if reference else [])],
+                                  [*colors, *([common.REFERENCE_COLOR] if reference else [])]):
+                for name, style in zip(names, COMPONENT_STYLES):
+                    if name in run:
+                        axes['omega'].semilogx(run['a'], run[name], color=color, ls=style)
             fraction_axis(axes['omega'])
-            axes['omega'].set_ylabel('matter fraction $\\Omega_{\\rm m}$')
+            axes['omega'].legend(handles=[Line2D([], [], color=common.INK, ls=style, label=fraction_label(name))
+                                          for name, style in zip(names, COMPONENT_STYLES)], loc='center left')
         else:
             run = runs[0]
             for name, color in zip(fractions(run), common.COLORS[2:] if reference else common.COLORS):
