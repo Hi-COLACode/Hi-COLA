@@ -1,6 +1,7 @@
 """Run the hicola_plot_* tools on small synthetic Hi-COLA output folders."""
 import contextlib
 import io
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -109,8 +110,17 @@ class PlottingToolTests(unittest.TestCase):
         make_frontend(self.root/'pair', 'pair')
         expansion, force = self.root/'pair'/'pair_test_expansion.txt', self.root/'pair'/'pair_test_force.txt'
         tool = frontend.common.parser('test')
+        # On Windows these absolute paths start with a drive letter (C:), so the pair holds
+        # three colons and only the middle one leaves an existing file on each side.
+        if os.name == 'nt':
+            self.assertEqual(f'{expansion}:{force}'.count(':'), 3)
         self.assertEqual(frontend.pair(f'{expansion}:{force}', tool), (expansion, force))
-        # A colon inside a path (as in a Windows drive letter) is skipped.
+
+    @unittest.skipIf(os.name == 'nt', 'Windows does not allow colons in folder names')
+    def test_pairs_skip_colons_inside_paths(self):
+        make_frontend(self.root/'pair', 'pair')
+        expansion, force = self.root/'pair'/'pair_test_expansion.txt', self.root/'pair'/'pair_test_force.txt'
+        tool = frontend.common.parser('test')
         odd = self.root/'drive:x'
         odd.mkdir()
         (odd/'e.txt').write_text(expansion.read_text())
