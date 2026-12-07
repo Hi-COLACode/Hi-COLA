@@ -2,10 +2,9 @@
 
 Reads the backend's cosmology_*.txt, one per run. With --reference, every panel overlays
 the runs (solid) and the reference run (dashed), and a panel under H/H0 shows H/H_ref
-with up to two fractional bands around 1. For one run, density fractions keep one colour
-per component, so the run and reference differ by line style only. For several runs,
-each run has one shade of blue, light to dark in input order, and the fraction panel
-uses line style for the component.
+with up to two fractional bands around 1. Density fractions use one colour per run and
+one line style per component: a single run is blue, several runs are shades of
+blue (light to dark in input order), and the reference is orange.
 """
 from pathlib import Path
 import sys
@@ -84,27 +83,18 @@ def main(argv=None):
             axes['dlogH'].semilogx(reference['a'], reference['dlogH/dloga'], color=common.REFERENCE_COLOR, ls='--')
         axes['H'].set_ylabel('H / H$_0$')
         axes['dlogH'].set_ylabel('d ln H / d ln a')
-        if several:
-            # Colour identifies the run (the reference in its own colour) and line style the
-            # component, so each run's fractions read as one family of curves.
-            from matplotlib.lines import Line2D
-            names = fractions(runs[0])[:len(COMPONENT_STYLES)]
-            for run, color in zip([*runs, *([reference] if reference else [])],
-                                  [*colors, *([common.REFERENCE_COLOR] if reference else [])]):
-                for name, style in zip(names, COMPONENT_STYLES):
-                    if name in run:
-                        axes['omega'].semilogx(run['a'], run[name], color=color, ls=style)
-            fraction_axis(axes['omega'])
-            axes['omega'].legend(handles=[Line2D([], [], color=common.INK, ls=style, label=fraction_label(name))
-                                          for name, style in zip(names, COMPONENT_STYLES)], loc='center left')
-        else:
-            run = runs[0]
-            for name, color in zip(fractions(run), common.COLORS[2:] if reference else common.COLORS):
-                axes['omega'].semilogx(run['a'], run[name], color=color, label=fraction_label(name))
-                if reference and name in reference:
-                    axes['omega'].semilogx(reference['a'], reference[name], color=color, ls='--')
-            fraction_axis(axes['omega'])
-            axes['omega'].legend(title=f'solid: {args.label}\ndashed: {args.reference_label}' if reference else None)
+        # Colour identifies the run (the reference in its own colour) and line style the
+        # component, so each run's fractions read as one family of curves.
+        from matplotlib.lines import Line2D
+        names = fractions(runs[0])[:len(COMPONENT_STYLES)]
+        for run, color in zip([*runs, *([reference] if reference else [])],
+                              [*colors, *([common.REFERENCE_COLOR] if reference else [])]):
+            for name, style in zip(names, COMPONENT_STYLES):
+                if name in run:
+                    axes['omega'].semilogx(run['a'], run[name], color=color, ls=style)
+        fraction_axis(axes['omega'])
+        axes['omega'].legend(handles=[Line2D([], [], color=common.INK, ls=style, label=fraction_label(name))
+                                      for name, style in zip(names, COMPONENT_STYLES)], loc='center left')
         if reference:
             for run, color in zip(runs, colors):
                 axes['ratio'].semilogx(run['a'], run['H/H0']/common.interpolate_on(
