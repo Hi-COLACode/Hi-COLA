@@ -153,6 +153,33 @@ class PlottingToolTests(unittest.TestCase):
             with self.subTest(out=out.name), self.assertRaises(SystemExit):
                 run(background, *gr, '--out', out, *extra)
 
+    def test_unmatched_redshifts_and_wavenumbers(self):
+        cubic_pofk, gr_pofk = self.files('cubic', 'pofk'), self.files('gr', 'pofk')
+        cubic_growth, gr_growth = self.files('cubic', 'growth'), self.files('gr', 'growth')
+        with self.assertRaises(SystemExit):
+            run(pofk, *cubic_pofk, '--redshifts', '5', '--out', self.root/'none.png')
+        # A reference sharing no redshift or k with the run cannot be compared.
+        for tool, files, reference in ((pofk, cubic_pofk[:1], gr_pofk[1:]), (growth, cubic_growth[:1], gr_growth[1:])):
+            with self.subTest(tool=tool.__name__), self.assertRaises(SystemExit):
+                run(tool, *files, '--reference', *reference, '--out', self.root/'none.png')
+        # A reference missing some of them is plotted where it overlaps, with a warning.
+        for tool, files, reference in ((pofk, cubic_pofk, gr_pofk[:1]), (growth, cubic_growth, gr_growth[:1])):
+            with self.subTest(tool=tool.__name__), self.assertLogs(level='WARNING'):
+                self.assertEqual(run(tool, *files, '--reference', *reference,
+                                     '--out', self.root/f'{tool.__name__}.png'), 0)
+
+    def test_growth_grid_with_several_rows(self):
+        k = ('0.01', '0.05', '0.1', '0.5', '1.0')
+        a = np.geomspace(1e-3, 1, 20)
+        for name in ('gr', 'cubic'):
+            for wavenumber in k:
+                write(self.root/'many'/name/f'gravitymodel_{name}_k{wavenumber}.txt', 'a GeffG(a,k) GG4_GN(a) D1(a,k)',
+                      (a, 1+0*a, 1+0*a, a))
+        files = {name: sorted((self.root/'many'/name).glob('*.txt')) for name in ('gr', 'cubic')}
+        self.assertEqual(run(growth, *files['cubic'], '--reference', *files['gr'],
+                             '--out', self.root/'many.png'), 0)
+        self.assert_png(self.root/'many.png')
+
     def test_header_names_keep_units(self):
         table = read_table(self.root/'gr'/'output'/'pofk_gr_cb_z0.000.txt')
         self.assertEqual(list(table), ['k (h/Mpc)', 'Pcb(k) (Mpc/h)^3',
