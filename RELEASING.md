@@ -10,6 +10,14 @@ git push upstream v2.0.0`). Packaged releases start at `v2.0.0`, following the
 2023 release `Hi-COLA_v1.0.0` (tag `first_release`). Version-tag pushes publish
 verified Python artifacts to PyPI using Trusted Publishing.
 
+After the tag's PyPI publication succeeds, create a GitHub release for the tag
+with written release notes: new features, fixes, and any change that affects
+scientific results, with the pull requests that made them. On the repository's
+**Releases** page, choose **Draft a new release**, select the existing tag, set the
+title (for example `Hi-COLA v2.0.0`) and write the notes. **Generate release notes**
+lists the merged pull requests and can serve as a starting point, but the notes
+should explain what changed for users.
+
 Untagged commits build as development versions: the next patch after the latest
 release tag with `.devN`, where N counts commits since that tag (for example
 `2.0.1.dev3`). Default-branch pushes publish them to TestPyPI. Nothing needs
