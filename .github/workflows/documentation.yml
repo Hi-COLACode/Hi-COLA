@@ -17,10 +17,11 @@ on:
       - '.github/workflows/documentation.yml'
   push:
     branches: [Hi-COLA_public]
+    # Path filters are not applied to tag pushes, so every vMAJOR.MINOR.PATCH tag
+    # archives its documentation alongside the PyPI release.
+    tags: ['v*']
     paths: *documentation-paths
   workflow_dispatch:
-  release:
-    types: [published]
 
 concurrency:
   group: documentation-${{ github.event.pull_request.number || github.ref }}
@@ -31,7 +32,7 @@ permissions:
 
 jobs:
   documentation_build:
-    if: github.event_name == 'pull_request' || github.event_name == 'release' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: github.event_name == 'pull_request' || (startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '.dev')) || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
@@ -41,7 +42,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-          ref: ${{ github.event_name == 'release' && github.event.repository.default_branch || github.sha }}
+          ref: ${{ (startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '.dev')) && github.event.repository.default_branch || github.sha }}
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12.14'
@@ -78,7 +79,7 @@ jobs:
           if-no-files-found: error
 
   documentation_publish:
-    if: github.event_name != 'pull_request' && (github.event_name == 'release' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+    if: github.event_name != 'pull_request' && ((startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '.dev')) || github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
     needs: documentation_build
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -94,7 +95,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     env:
       MPLBACKEND: Agg
-      RELEASE_TAG: ${{ github.event.release.tag_name }}
+      RELEASE_TAG: ${{ github.ref_name }}
     steps:
       - name: Set publication directory
         run: printf 'SITE=%s/documentation-site\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
@@ -121,9 +122,9 @@ jobs:
             if [ "$status" -ne 2 ]; then exit "$status"; fi
           fi
       - name: Archive the released version once
-        if: github.event_name == 'release'
+        if: (startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, '.dev'))
         run: |
-          if [[ ! "$RELEASE_TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || [[ "$RELEASE_TAG" =~ ^(current|index.html|versions.json|CNAME)$ ]]; then
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "Unsupported release directory: $RELEASE_TAG" >&2
             exit 1
           fi
