@@ -7,8 +7,8 @@ CI tests every version listed in `python-versions` in `.github/actions/each-pyth
 | File | Update |
 | --- | --- |
 | `.github/actions/each-python/action.yml` | `python-versions` |
-| `Documentation/development.md` | Version range under [Tests](development.md#tests) |
 | `README.md` | Python version badge |
+| `Documentation/development.md` | Python version badge |
 
 Before adding a version, check that the dependencies publish wheels for it on Linux, macOS, and Windows; the wheel checks do not build dependencies from source.
 
