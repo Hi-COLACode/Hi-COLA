@@ -37,4 +37,4 @@ Several runs, for example one per value of a model parameter, are drawn in shade
 
 Figures are saved at 300 dpi. The legend sits in a spare panel of the grid, or inside the first panel. No window is opened.
 
-[Example simulations](examples.md#results) shows a figure from each command.
+[Example simulations](examples.md#plots) shows a figure from each command.

@@ -38,7 +38,7 @@ mpiexec -n 1 HiCOLA/FML/COLASolver/nbody examples/small_simulations/gr.lua
 
 Direct modified-gravity runs read tables from `Hi-COLA_Output/frontend/`.
 
-## Results
+## Plots
 
 These figures are generated each time the documentation is built, with the [plotting tools](plotting.md).
 
