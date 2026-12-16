@@ -397,7 +397,7 @@ def import_pofk_by_z(root_directory,redshifts=["49.000","0.140","0.000"],datahea
     for filename in files:
         path_to_file = root_directory.joinpath(filename)
         # Read the CSV file into a DataFrame
-        df = pd.read_csv(path_to_file, header=0, delimiter=r'\s+',engine='python', names=dataheadings)
+        df = pd.read_csv(path_to_file, header=0, delimiter='\s+',engine='python', names=dataheadings)
         df = df.set_index('k')
         match=re.search(r'_z(.*?)\.txt', str(filename))
         redshift=float(match.group(1))
