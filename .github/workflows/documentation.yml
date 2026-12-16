@@ -163,7 +163,7 @@ jobs:
           branch: gh_pages
           folder: ${{ runner.temp }}/documentation-site
           clean: true
-          single-commit: false
+          single-commit: true
       - name: Read the committed site for deployment
         run: |
           git fetch origin gh_pages

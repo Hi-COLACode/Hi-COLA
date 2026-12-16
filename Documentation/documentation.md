@@ -50,4 +50,19 @@ Make the figure with the [plotting tools](plotting.md). Entries appear in alphab
 
 The site root opens the newest release, or `current/` before the first release. A version selector in the sidebar footer switches between versions, and a banner marks pages that are not the newest release.
 
+The published site is kept on the `gh_pages` branch, one folder per version. Each deploy replaces the branch with a single commit holding the current site, so the branch stays the size of the site and old versions are kept only as their folders.
+
+**Remove a version.** Delete its folder from the `gh_pages` branch of the upstream repository, then run the **Documentation** workflow from the Actions tab (**Run workflow** on the default branch) to rebuild the version list and redeploy:
+
+```sh
+git fetch upstream gh_pages
+git switch -c remove-docs upstream/gh_pages
+git rm -r -q vMAJOR.MINOR.PATCH
+git commit -m "Remove the vMAJOR.MINOR.PATCH documentation"
+git push upstream remove-docs:gh_pages
+```
+
+**Restore a version.** Run the **Documentation** workflow from the Actions tab with the release tag selected under **Use workflow from**. It builds the documentation from the tag and archives it again. Do not delete and re-push the tag, which would also start the PyPI release.
+
+
 **Links.** The **Links** workflow checks the built pages with Lychee. Broken local links and anchors fail it. External links in the pages and source files are checked too, but failures only produce the `documentation-link-report`.
