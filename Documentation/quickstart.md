@@ -35,4 +35,14 @@ The plots are saved in `example-output/cubic_galileon/plots/`. [Example simulati
 
 ## 4. Use your own model
 
-Copy both INI files, change `model_name`, `cosmo_name`, and `output_directory`, and edit them following the [frontend reference](frontend.md). Then set up the simulation with the [backend reference](backend.md).
+Copy both INI files from step 1 and edit the copies:
+
+| File | Option | Sets |
+| --- | --- | --- |
+| Theory file (`cuGal_f0p2.ini`) | `model_name` (line 3) | The prefix of the output file names |
+| | `output_directory` (line 6) | Where the tables are written, relative to the working directory |
+| | Horndeski functions and parameters (below the `Horndeski functions` heading) | The model itself; see [Theory file](frontend.md#theory-file) |
+| Numerical and cosmology file (`WMAP_cosmological_parameters.ini`) | `cosmo_name` (line 3) | The cosmology label in the output file names |
+| | Cosmological and solver settings | See [Numerical and cosmology file](frontend.md#numerical-and-cosmology-file) |
+
+Run step 1 again with the paths of your copies. Then set up the simulation with the [backend reference](backend.md).
