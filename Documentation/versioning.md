@@ -1,6 +1,6 @@
-# Versioning and stability
+# Versioning
 
-Hi-COLA follows [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`):
+Hi-COLA aims to follow [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`) on a best-effort basis:
 
 - **MAJOR**: breaking changes to the public Python API or to parameter-file
   formats that existing runs rely on.
@@ -8,19 +8,10 @@ Hi-COLA follows [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`)
 - **PATCH**: bug fixes and documentation corrections with no behavioural change.
 
 Packaged releases start at `2.0.0`, following the 2023 release `Hi-COLA_v1.0.0`
-(tag `first_release`), which predates this policy. The guarantees below apply to the supported surface rather than every internal module.
+(tag `first_release`), which predates this policy. Hi-COLA is research software
+maintained by a small team, so this is an intention, not a guarantee.
 
-## Stability tiers
-
-| Tier | Contents | Guarantee |
-|------|----------|-----------|
-| **Stable** | Python frontend (`HiCOLA.Frontend`), the `hicola-frontend` pip package, the COLASolver backend (`hi-cola-nbody`) in the `hi-cola` conda packages and native CMake builds, `HiCOLA.backend`, and the frontend and backend parameter-file formats | Breaking changes only in a MAJOR release. |
-| **Reference / legacy** | Bundled example datasets and the FML library's own example programs | Not a runtime dependency. Provided for reference and regression work only. |
-
-## FML example data
-
-Hi-COLA has no git submodules. The example programs under `HiCOLA/FML/*/example`
-are part of the bundled FML library and read sample data from `HiCOLA/TestData`,
-which is not included. To run them, clone
-[HAWinther/TestData](https://github.com/HAWinther/TestData) into `HiCOLA/TestData`.
-The frontend, COLASolver and the test suites do not use this data.
+It covers the Python frontend (`HiCOLA.Frontend`), the `hicola-frontend` pip
+package, the COLASolver backend (`hi-cola-nbody`) in the `hi-cola` conda packages
+and native CMake builds, `HiCOLA.backend`, and the frontend and backend
+parameter-file formats. Internal Python functions may have breaking changes in any release.
