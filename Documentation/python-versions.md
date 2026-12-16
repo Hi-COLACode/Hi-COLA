@@ -41,9 +41,9 @@ The build version need not be the oldest or newest supported version, but must c
 | `Dockerfile` | Base image, such as `python:3.11-bookworm` |
 | `RELEASING.md` | Version in the conda-forge verification command |
 
-The documentation has its own version: `python-version` in `.github/workflows/documentation.yml` (two places) and `.github/workflows/links.yml`. Changing its minor version also needs `requirements-docs.lock` recompiled with the matching `--python-version`, and the version on the [documentation page](documentation.md) updated.
+The documentation has its own version: `python-version` in `.github/workflows/documentation.yml` (two places) and `.github/workflows/links.yml`.
 
-Find any remaining references, replacing 3.11 with the version being changed:
+Find any remaining references to the old version, then replace them with the new one. This example searches for 3.11:
 
 ```sh
 git grep -nE '3\.11|py<?311' -- .github Dockerfile pyproject.toml '*.md'

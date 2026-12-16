@@ -17,7 +17,7 @@ python -m unittest discover -s tests/command_line -v
 python -m coverage run -m unittest discover -s tests && python -m coverage html
 ```
 
-The unit tests cover the Python frontend, plotting tools, and backend launcher, not the C++ code; CI runs them, and the command line tests, on every Python version listed in `.github/actions/each-python/action.yml` and every operating system in the `os` matrix of `.github/workflows/unit-tests.yml`. [tests/README.md](repo:tests/README.md) explains the references, tolerances, expected failures, and Codecov.
+The unit tests cover the Python frontend, plotting tools, and backend launcher, not the C++ code; CI runs them, and the command line tests, on Linux, macOS and Windows, with every Python version listed in `.github/actions/each-python/action.yml`. [tests/README.md](repo:tests/README.md) explains the references, tolerances, expected failures, and Codecov.
 
 The **Regression tests** workflow runs the GR, cubic Galileon, and K-mouflage [examples](examples.md#run-the-examples) on a pinned baseline and on the candidate revision. **Regression summary statistics** compares power spectra, expansion and growth tables, particle counts, and velocities within explicit tolerances and should be a required check; **Regression particle reproducibility** compares particles and force grids and is advisory.
 

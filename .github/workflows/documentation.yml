@@ -47,9 +47,11 @@ jobs:
         with:
           python-version: '3.12.14'
           cache: pip
-          cache-dependency-path: requirements-docs.lock
+          cache-dependency-path: |
+            requirements-docs.txt
+            pyproject.toml
       - name: Install documentation dependencies
-        run: python -m pip install -r requirements-docs.lock
+        run: python -m pip install -r requirements-docs.txt .
       # The example simulations provide the figures shown in the plotting pages.
       - name: Run the example simulations for documentation figures
         if: hashFiles('examples/small_simulations/run_simulations.py') != ''
@@ -138,7 +140,7 @@ jobs:
           else
             git worktree add --detach "$RUNNER_TEMP/release-source" "$tag_commit"
             cd "$RUNNER_TEMP/release-source"
-            python -m pip install -r requirements-docs.lock
+            python -m pip install -r requirements-docs.txt .
             DOCS_SOURCE_REF="$RELEASE_TAG" python -m sphinx -W --keep-going -b html Documentation "$SITE/$RELEASE_TAG"
             printf '%s\n' "$tag_commit" > "$SITE/$RELEASE_TAG/source-commit.txt"
           fi

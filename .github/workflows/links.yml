@@ -26,9 +26,10 @@ jobs:
           python-version: '3.12.14'
           cache: pip
           cache-dependency-path: |
-            requirements-docs.lock
+            requirements-docs.txt
+            pyproject.toml
       - name: Install documentation dependencies
-        run: python -m pip install -r requirements-docs.lock
+        run: python -m pip install -r requirements-docs.txt .
       - name: Build documentation for link tests
         run: python -m sphinx -W --keep-going -b html Documentation Documentation/_build/html
       - name: Check local links and anchors with Lychee
