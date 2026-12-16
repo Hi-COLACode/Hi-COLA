@@ -15,9 +15,11 @@ python -m coverage report
 python -m coverage html
 ```
 
-CI runs the unit and command line tests on Linux, macOS, and Windows, on each Python
-version listed in `.github/actions/each-python/action.yml`. A failure on any version
-fails the job without stopping the other versions.
+CI runs the unit and command line tests on each Python version listed in `.github/actions/each-python/action.yml`. A failure on any version
+fails the job without stopping the other versions. Each operating system has its own
+workflow: `unit-tests.yml` (Linux, plus coverage), `unit-tests-macos.yml` and
+`unit-tests-windows.yml`, so runner availability on one platform does not affect the
+status of the others.
 
 Open `htmlcov/index.html` for uncovered lines and branches. CI publishes a summary
 and uploads HTML/XML reports as `python-coverage`, including

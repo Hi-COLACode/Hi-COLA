@@ -11,7 +11,9 @@
     </td>
     <td align="left">
       <a href="https://github.com/Hi-COLACode/Hi-COLA/blob/Hi-COLA_public/.github/workflows/unit-tests.yml"><img alt="Python" src="https://img.shields.io/badge/python-3.11%E2%80%933.15-blue"></a><br>
-      <a href="https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/unit-tests.yml"><img alt="Unit tests" src="https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/unit-tests.yml/badge.svg"></a><br>
+      <a href="https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/unit-tests.yml"><img alt="Unit tests (Ubuntu)" src="https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/unit-tests.yml/badge.svg?branch=Hi-COLA_public&amp;event=push"></a><br>
+      <a href="https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/unit-tests-macos.yml"><img alt="Unit tests (macOS)" src="https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/unit-tests-macos.yml/badge.svg?branch=Hi-COLA_public&amp;event=push"></a><br>
+      <a href="https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/unit-tests-windows.yml"><img alt="Unit tests (Windows)" src="https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/unit-tests-windows.yml/badge.svg?branch=Hi-COLA_public&amp;event=push"></a><br>
       <a href="https://codecov.io/gh/Hi-COLACode/Hi-COLA"><img alt="Coverage" src="https://codecov.io/gh/Hi-COLACode/Hi-COLA/branch/Hi-COLA_public/graph/badge.svg"></a><br>
       <a href="https://pypi.org/project/hicola-frontend/"><img alt="PyPI" src="https://img.shields.io/pypi/v/hicola-frontend"></a><br>
       <a href="https://anaconda.org/conda-forge/hi-cola"><img alt="Conda" src="https://img.shields.io/conda/vn/conda-forge/hi-cola"></a><br>
