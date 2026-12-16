@@ -16,7 +16,7 @@ python examples/small_simulations/run_simulations.py --work /tmp/hicola-examples
 DOCS_SIMULATION_WORK=/tmp/hicola-examples python -m sphinx -W --keep-going -b html Documentation Documentation/_build/html
 ```
 
-## Add a simulation
+## Add an image to the gallery
 
 Each folder in `Documentation/simulations` is one page of the [simulation gallery](simulations/index.md), listed automatically:
 
@@ -25,29 +25,27 @@ Documentation/simulations/
 ├── _template/        copy this to start a page; not published
 └── NAME/
     ├── index.md      the page
-    ├── inputs/       theory, cosmology and Lua files
-    ├── data/         small text outputs, such as pofk*_z*.txt
-    ├── plot.sh       hicola_plot_* commands to run on data/ (optional)
-    └── figures/      ready-made figures (optional)
+    └── figures/      finished figures
 ```
 
 1. Copy `_template` to a new folder, named in lower case with hyphens.
-2. Run the simulation, and put its inputs in `inputs/`.
-3. Either save the text outputs in `data/` and list the [plotting commands](plotting.md) to run on them in `plot.sh`, which runs on every build so the figures follow changes to the tools, or put finished figures in `figures/`.
-   Keep `plot.sh` to one command per figure, as someone would type it, with a comment saying what it draws:
-
-   ```sh
-   # Matter power spectrum, compared with GR
-   hicola_plot_pofk "data/pofk_*_z*.txt" --reference "data-gr/pofk_*_z*.txt" --out figures/pofk.png
-   ```
-
-4. Edit `index.md`, replacing `NAME`. Refer to figures from `plot.sh` as `/_generated/simulations/NAME/figures/…`, and to finished ones as `figures/…`.
+2. Archive the simulation's input files and outputs, for example on Zenodo.
+3. Make the figures with the [plotting tools](plotting.md) and put them in `figures/`.
+4. Edit `index.md`: describe the simulation, fill in the setup table with the archive's DOI, and refer to the figures as `figures/…`.
 5. [Build the documentation](#build).
 
-The simulations themselves are not run by CI. Keep snapshots and other large files out of the repository: archive them, for example on Zenodo, and give the DOI on the page.
+Keep input files and data out of the repository; the page links to them in the archive.
 
 ## Publishing and links
 
-**Publishing.** The **Documentation** workflow builds pull requests without publishing. Relevant pushes to the default branch run the example simulations, build, replace `current/` on the `gh_pages` branch, commit it, and deploy that tree with GitHub Pages Actions. Set **Settings → Pages → Source** to *GitHub Actions* and allow the default branch and release tags in the `github-pages` environment. Each pushed `vMAJOR.MINOR.PATCH` tag, the same tags that publish to PyPI, is archived once under its tag name, reusing matching current HTML or building the tag with its own lock file; existing archives are never rebuilt or overwritten. The site root opens the newest release (marked `latest` in `versions.json`), or `current/` before the first release. `versions.json` drives the version selector in the sidebar footer and the banner shown on the development version and on releases other than the newest (marked `latest`), and each version directory records its `source-commit.txt`.
+**Publishing.** The **Documentation** workflow publishes the site to GitHub Pages:
 
-**Links.** The **Links** workflow checks the built pages with Lychee. Broken local links and anchors fail it; make **Links / local-links** a required check. External links in the pages and source files are checked too, but failures only produce the `documentation-link-report`.
+| Event | Result |
+| --- | --- |
+| Pull request | The site is built and checked, not published. |
+| Push to the default branch | The development version, `current/`, is replaced. |
+| Pushed `vMAJOR.MINOR.PATCH` tag | That release is archived under its tag name and becomes the newest release. Archives are never rebuilt or overwritten. |
+
+The site root opens the newest release, or `current/` before the first release. A version selector in the sidebar footer switches between versions, and a banner marks pages that are not the newest release.
+
+**Links.** The **Links** workflow checks the built pages with Lychee. Broken local links and anchors fail it. External links in the pages and source files are checked too, but failures only produce the `documentation-link-report`.

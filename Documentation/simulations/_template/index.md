@@ -14,13 +14,11 @@ One or two sentences on the model and what this simulation shows. Link the paper
 | Seed, and fixed or paired phases | |
 | Reference run | |
 | Hi-COLA version or commit | |
-| Archived data | DOI |
-
-Input files: list the theory, cosmology and Lua files in `inputs/`.
+| Archived inputs and data | DOI |
 
 ## Results
 
-```{figure} /_generated/simulations/NAME/figures/pofk.png
+```{figure} figures/pofk.png
 :alt: Describe the plot for readers who cannot see it
 :width: 100%
 

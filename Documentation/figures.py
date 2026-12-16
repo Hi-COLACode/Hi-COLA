@@ -10,8 +10,8 @@ either a MyST figure, or a note explaining why the figure is unavailable.
   ``examples/small_simulations/run_simulations.py`` whose ``--work`` directory
   is given by the ``DOCS_SIMULATION_WORK`` environment variable. The
   Documentation workflow performs that run before building.
-* Each folder in ``simulations`` describes one simulation. Its ``plot.sh``, if
-  present, runs the plotting tools on saved data, with figures going into ``_generated/simulations/<name>``.
+* Each folder in ``simulations`` with an ``index.md`` is one page of the
+  simulation gallery, listed in ``_generated/simulations.md``.
 """
 import logging
 import os
@@ -20,7 +20,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import tomllib
 
 logger = logging.getLogger(__name__)
 
@@ -84,35 +83,9 @@ def simulation_figure(directory, name):
     return image
 
 
-def plotting_commands(root, folder):
-    """Put this checkout's ``hicola_plot_*`` commands in a folder for PATH."""
-    scripts = tomllib.loads((root / "pyproject.toml").read_text())["project"]["scripts"]
-    for name, target in scripts.items():
-        module, function = target.split(":")
-        command = folder / name
-        command.write_text(f"#!/bin/sh\nexec '{sys.executable}' -c "
-                           f"'from {module} import {function}; {function}()' \"$@\"\n")
-        command.chmod(0o755)
-
-
-def simulation_gallery(root, documentation, directory):
-    """Draw each simulation's figures and write the gallery's page list."""
+def simulation_gallery(documentation, directory):
+    """Write the gallery's list of simulation pages."""
     names = sorted(page.parent.name for page in (documentation / "simulations").glob("[!_]*/index.md"))
-    environment = dict(os.environ, MPLBACKEND="Agg",
-                       PYTHONPATH=os.pathsep.join(filter(None, [str(root), os.environ.get("PYTHONPATH")])))
-    with tempfile.TemporaryDirectory() as commands:
-        plotting_commands(root, Path(commands))
-        environment["PATH"] = os.pathsep.join([commands, environment["PATH"]])
-        for name in names:
-            source = documentation / "simulations" / name
-            if (source / "plot.sh").is_file():
-                output = directory / "simulations" / name
-                # Run in a copy, so that the figures stay out of the source folder.
-                shutil.copytree(source, output)
-                (output / "figures").mkdir(exist_ok=True)
-                logger.debug("Drawing figures for simulation %s in %s", name, output)
-                subprocess.run(["sh", "-eu", "plot.sh"], cwd=output, env=environment,
-                               check=True, stdout=subprocess.DEVNULL)
     if names:
         pages = "\n".join(f"{name}/index" for name in names)
         text = f"```{{toctree}}\n:maxdepth: 1\n\n{pages}\n```\n"
@@ -126,7 +99,7 @@ def generate(root, documentation):
     directory = documentation / "_generated"
     shutil.rmtree(directory, ignore_errors=True)
     directory.mkdir()
-    simulation_gallery(root, documentation, directory)
+    simulation_gallery(documentation, directory)
     fragment(directory, "frontend", frontend_figure(root, directory),
              "Frontend tables plotted against scale factor",
              "`hicola_plot_frontend` applied to the tables generated from the "
