@@ -1,56 +1,27 @@
 # Plotting tools
 
-The package installs four commands, one for each kind of output file. Each takes the files it plots, one argument per run, so several runs can be compared in one figure. The examples below use the output of the [example simulations](examples.md#run-the-examples) in `example-output/`; [Example simulations](examples.md#plots) shows a figure from each command.
+The package installs four commands, one for each kind of output file. Each takes the files it plots, one argument per run, so several runs can be compared in one figure. The examples on each tool's page use the output of the [example simulations](examples.md#run-the-examples) in `example-output/`; [Example simulations](examples.md#plots) shows a figure from each command.
 
-## Frontend tables
+| Command | Plots |
+| --- | --- |
+| [`hicola_plot_frontend`](plotting-frontend.md) | Frontend tables |
+| [`hicola_plot_pofk`](plotting-pofk.md) | Power spectrum |
+| [`hicola_plot_background`](plotting-background.md) | Background |
+| [`hicola_plot_growth`](plotting-growth.md) | Growth |
 
-`hicola_plot_frontend` plots $E$, $E'/E$, the screening coefficient, the coupling and $G_{G_4}/G_N$ from the frontend's tables. Each run is its expansion and force files joined by a colon:
+```{toctree}
+:maxdepth: 1
+:hidden:
 
-```sh
-hicola_plot_frontend Hi-COLA_Output/cuGal_f0p2_14dp_WMAP_expansion.txt:Hi-COLA_Output/cuGal_f0p2_14dp_WMAP_force.txt \
-    --out figures/frontend.png
+plotting-frontend
+plotting-pofk
+plotting-background
+plotting-growth
 ```
-
-`--reference` takes one `EXPANSION:FORCE` pair. The colon is found by checking which split leaves an existing file on each side, so Windows paths with drive letters work.
-
-## Power spectrum
-
-`hicola_plot_pofk` plots $P(k)$ at each output redshift. Each run is its `pofk_*_z<z>.txt` files as a quoted wildcard:
-
-```sh
-hicola_plot_pofk "example-output/cubic_galileon/output/pofk_*_z*.txt" \
-    --reference "example-output/gr/output/pofk_*_z*.txt" \
-    --redshifts 0 1 --out figures/pofk-cubic.pdf
-```
-
-`--redshifts` chooses which redshifts to draw (default: all those every run has). Runs with many outputs, such as lightcone runs, need a few chosen redshifts to keep the figure readable. A single run is drawn on one axis coloured by redshift, with every boost $P/P_{\mathrm{ref}}$ in one panel below; several runs get one panel per redshift.
-
-## Background
-
-`hicola_plot_background` plots $H/H_0$, $d\ln H/d\ln a$ and the density fractions. Each run is its `cosmology_*.txt` file:
-
-```sh
-hicola_plot_background example-output/cubic_galileon/output/cosmology_cubic_galileon.txt \
-    --reference example-output/gr/output/cosmology_gr.txt --out figures/background.png
-```
-
-With several runs, the density-fraction panel uses line style for the component and colour for the run.
-
-## Growth
-
-`hicola_plot_growth` plots $D_1$ and $G_{\mathrm{eff}}/G$ at each $k$. Each run is its `gravitymodel_*_k<k>.txt` files as a quoted wildcard:
-
-```sh
-hicola_plot_growth "example-output/cubic_galileon/output/gravitymodel_*_k*.txt" \
-    --reference "example-output/gr/output/gravitymodel_*_k*.txt" \
-    --wavenumbers 0.1 1 --out figures/growth.png
-```
-
-`--wavenumbers` chooses which $k$ values, in h/Mpc, to draw (default: all).
 
 ## Options for all tools
 
-The rest of this page applies to every tool unless it names one.
+These apply to every tool unless they name one.
 
 ### Input files
 
