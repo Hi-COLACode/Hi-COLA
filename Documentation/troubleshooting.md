@@ -20,4 +20,4 @@
 
 ## Getting help
 
-If your problem is not listed here, or for further assistance, check the [issue tracker](https://github.com/Hi-COLACode/Hi-COLA/issues) and open a new issue if it is not already reported. Include the source revision, input files, exact command and working directory, environment, and the relevant part of the log. For more complicated problems, contact the Hi-COLA team at [team.hicola@gmail.com](mailto:team.hicola@gmail.com).
+If your problem is not listed here, or for further assistance, check the [issue tracker](https://github.com/Hi-COLACode/Hi-COLA/issues) and open a new issue if it is not already reported. Include the source revision, a minimal input file that reproduces the problem (it need not be your research model), the exact command and working directory, environment, and the relevant part of the log. For more complicated problems, contact the Hi-COLA team at [team.hicola@gmail.com](mailto:team.hicola@gmail.com).

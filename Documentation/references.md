@@ -49,4 +49,4 @@ Bill S. Wright, Ashim Sen Gupta, Tessa Baker, Georgios Valogiannis, Bartolomeo F
 
 ## Feedback
 
-Report reproducible problems through the repository's issue tracker. Include the source revision, input files, exact command and working directory, environment, and relevant log excerpt. The team can be contacted at [team.hicola@gmail.com](mailto:team.hicola@gmail.com); individual researcher contact details are in the papers.
+Report reproducible problems through the repository's issue tracker. Include the source revision, a minimal input file that reproduces the problem (it need not be your research model), the exact command and working directory, environment, and relevant log excerpt. The team can be contacted at [team.hicola@gmail.com](mailto:team.hicola@gmail.com); individual researcher contact details are in the papers.

@@ -58,17 +58,14 @@ myst_url_schemes = {
 }
 
 # Enumerate definitions without importing executable CLI modules.
+# The plotting modules are command-line tools, documented on the plotting
+# page, so their functions are internal and left out of the API reference.
 modules = {
+    "Backend launcher": "HiCOLA.backend",
     "Expression builder": "HiCOLA.Frontend.expression_builder",
     "Numerical solver": "HiCOLA.Frontend.numerical_solver",
     "Parameter reader": "HiCOLA.Frontend.read_parameters",
     "Utilities": "HiCOLA.Utilities.Other.support",
-    "Backend launcher": "HiCOLA.backend",
-    "Plotting: power spectrum": "HiCOLA.Plotting.pofk",
-    "Plotting: background": "HiCOLA.Plotting.background",
-    "Plotting: growth": "HiCOLA.Plotting.growth",
-    "Plotting: frontend tables": "HiCOLA.Plotting.frontend",
-    "Plotting: shared helpers": "HiCOLA.Plotting.common",
 }
 lines = ["Python API", "==========", "",
          "Signatures and docstrings are generated from the checked-out source.",
@@ -81,7 +78,7 @@ for title, module in modules.items():
     tree = ast.parse(source.read_text())
     names = [node.name for node in tree.body
              if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-             and not node.name.startswith("_")]
+             and not node.name.startswith(("_", "old_"))]
     lines.extend([title, "-" * len(title), "", ".. autosummary::",
                   "   :toctree: generated", "   :nosignatures:", ""])
     lines.extend(f"   {module}.{name}" for name in names)
