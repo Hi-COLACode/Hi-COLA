@@ -26,13 +26,14 @@ Documentation/simulations/gallery/
 └── cubic-galileon-pofk.md    its description
 ```
 
-Start the description with a `##` heading, which also becomes the figure's alt text, then say what was simulated (model, box size, particles, time steps, Hi-COLA version) and what the figure shows:
+Start the description with a `##` heading, which also becomes the figure's alt text, then say what was simulated (model, box size, particles, time steps, Hi-COLA version) and what the figure shows. If the figure or its results appear in a paper, link the paper's arXiv page:
 
 ```md
 ## Cubic Galileon power spectrum
 
-Cubic Galileon with $f_\phi=0.2$ against GR: 1024³ particles in a 1024 Mpc/h box,
+Cubic Galileon with $f_\phi=0.2$ against GR: $1024^3$ particles in a 1024 Mpc/h box,
 50 time steps, Hi-COLA 2.0.0. The boost reaches 5% at k = 1 h/Mpc by z = 0.
+From [arXiv:2209.01666](https://arxiv.org/abs/2209.01666).
 ```
 
 Make the figure with the [plotting tools](plotting.md). Entries appear in alphabetical order of file name, and a description without a matching `.png` stops the build. Keep simulation inputs and outputs out of the repository.

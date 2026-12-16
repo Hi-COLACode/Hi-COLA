@@ -1,6 +1,6 @@
 # Example simulations
 
-`examples/small_simulations` contains complete runs with 16³ particles in an 80 Mpc/h box, a 32³ force mesh, and five steps from redshift 49 to 0:
+`examples/small_simulations` contains complete runs with $16^3$ particles in an 80 Mpc/h box, a $32^3$ force mesh, and five steps from redshift 49 to 0:
 
 | Case | Model |
 | --- | --- |

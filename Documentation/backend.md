@@ -34,7 +34,7 @@ The shipped frontend example uses WMAP values and the Lua template uses Planck v
 
 ## Initial conditions
 
-The simulation starts from a matter power spectrum, which sets how much structure there is on each scale at the starting redshift. With `ic_type_of_input = "powerspectrum"`, the input file has one header line, then $k$ in h/Mpc and $P(k)$ in (Mpc/h)³ at redshift `ic_input_redshift`. The backend rescales it to the starting redshift `ic_initial_redshift` with its growth factor,
+The simulation starts from a matter power spectrum, which sets how much structure there is on each scale at the starting redshift. With `ic_type_of_input = "powerspectrum"`, the input file has one header line, then $k$ in h/Mpc and $P(k)$ in $(\mathrm{Mpc}/h)^3$ at redshift `ic_input_redshift`. The backend rescales it to the starting redshift `ic_initial_redshift` with its growth factor,
 
 $$
 P_{\mathrm{ini}}(k)=\left[\frac{D_1(k,a_{\mathrm{ini}})}{D_1(k,a_{\mathrm{input}})}\right]^2P_{\mathrm{input}}(k),

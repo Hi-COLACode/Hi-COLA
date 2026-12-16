@@ -46,4 +46,4 @@ Columns 6 to 8 describe the neutrinos in different ways and can usually be ignor
 
 **`gravitymodel_<name>_k<k>.txt`** starts with $a$, $G_{\mathrm{eff}}/G_N$, $D_1$, and a neutrino growth term at that $k$; later columns depend on the mode, so read [GravityModel::output](repo:HiCOLA/FML/COLASolver/src/GravityModel.h).
 
-**`pofk*_z*.txt`** contains $k$ (h/Mpc), $P(k)$, and linear $P(k)$ ((Mpc/h)³). The header field `ShotnoiseSubtracted` follows `pofk_subtract_shotnoise`, which the template sets to true.
+**`pofk*_z*.txt`** contains $k$ (h/Mpc), $P(k)$, and linear $P(k)$ ($(\mathrm{Mpc}/h)^3$). The header field `ShotnoiseSubtracted` follows `pofk_subtract_shotnoise`, which the template sets to true.
