@@ -18,23 +18,24 @@ DOCS_SIMULATION_WORK=/tmp/hicola-examples python -m sphinx -W --keep-going -b ht
 
 ## Add an image to the gallery
 
-Each folder in `Documentation/simulations` is one page of the [simulation gallery](simulations/index.md), listed automatically:
+Each entry in the [simulation gallery](simulations/index.md) is a figure and a short description, saved as two files with the same name in `Documentation/simulations/gallery`:
 
 ```text
-Documentation/simulations/
-├── _template/        copy this to start a page; not published
-└── NAME/
-    ├── index.md      the page
-    └── figures/      finished figures
+Documentation/simulations/gallery/
+├── cubic-galileon-pofk.png   the figure
+└── cubic-galileon-pofk.md    its description
 ```
 
-1. Copy `_template` to a new folder, named in lower case with hyphens.
-2. Archive the simulation's input files and outputs, for example on Zenodo.
-3. Make the figures with the [plotting tools](plotting.md) and put them in `figures/`.
-4. Edit `index.md`: describe the simulation, fill in the setup table with the archive's DOI, and refer to the figures as `figures/…`.
-5. [Build the documentation](#build).
+Start the description with a `##` heading, which also becomes the figure's alt text, then say what was simulated (model, box size, particles, time steps, Hi-COLA version) and what the figure shows:
 
-Keep input files and data out of the repository; the page links to them in the archive.
+```md
+## Cubic Galileon power spectrum
+
+Cubic Galileon with $f_\phi=0.2$ against GR: 1024³ particles in a 1024 Mpc/h box,
+50 time steps, Hi-COLA 2.0.0. The boost reaches 5% at k = 1 h/Mpc by z = 0.
+```
+
+Make the figure with the [plotting tools](plotting.md). Entries appear in alphabetical order of file name, and a description without a matching `.png` stops the build. Keep simulation inputs and outputs out of the repository.
 
 ## Publishing and links
 

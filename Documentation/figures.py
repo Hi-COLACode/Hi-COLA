@@ -10,8 +10,8 @@ either a MyST figure, or a note explaining why the figure is unavailable.
   ``examples/small_simulations/run_simulations.py`` whose ``--work`` directory
   is given by the ``DOCS_SIMULATION_WORK`` environment variable. The
   Documentation workflow performs that run before building.
-* Each folder in ``simulations`` with an ``index.md`` is one page of the
-  simulation gallery, listed in ``_generated/simulations.md``.
+* Each ``NAME.md`` in ``simulations/gallery`` and its ``NAME.png`` form one
+  entry of the simulation gallery, written to ``_generated/simulations.md``.
 """
 import logging
 import os
@@ -84,13 +84,21 @@ def simulation_figure(directory, name):
 
 
 def simulation_gallery(documentation, directory):
-    """Write the gallery's list of simulation pages."""
-    names = sorted(page.parent.name for page in (documentation / "simulations").glob("[!_]*/index.md"))
-    if names:
-        pages = "\n".join(f"{name}/index" for name in names)
-        text = f"```{{toctree}}\n:maxdepth: 1\n\n{pages}\n```\n"
-    else:
-        text = "No simulations have been added.\n"
+    """Write the gallery: each ``NAME.md`` in ``simulations/gallery`` followed by ``NAME.png``."""
+    gallery = documentation / "simulations" / "gallery"
+    entries = []
+    for text_file in sorted(gallery.glob("*.md")):
+        image = text_file.with_suffix(".png")
+        if not image.is_file():
+            raise FileNotFoundError(f"{text_file} has no matching {image.name}")
+        description = text_file.read_text().strip()
+        # The entry's heading, its first line, doubles as the image's alt text.
+        title = description.splitlines()[0].lstrip("#").strip()
+        logger.debug("Adding %s to the simulation gallery", text_file.stem)
+        entries.append(f"{description}\n\n"
+                       f"```{{image}} /simulations/gallery/{image.name}\n"
+                       f":alt: {title}\n:width: 100%\n```\n")
+    text = "\n".join(entries) if entries else "No simulations have been added.\n"
     (directory / "simulations.md").write_text(text)
 
 

@@ -15,7 +15,7 @@ extensions = [
     "sphinx.ext.napoleon", "sphinx.ext.mathjax",
 ]
 root_doc = "index"
-exclude_patterns = ["_build", "_generated", "README.md", "FML-dependency-audit.md", "simulations/_template"]
+exclude_patterns = ["_build", "_generated", "README.md", "FML-dependency-audit.md", "simulations/gallery"]
 autosummary_generate = True
 autodoc_typehints = "description"
 napoleon_numpy_docstring = True
