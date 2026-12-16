@@ -86,8 +86,22 @@ To find the range of $k$ you can trust, repeat a run with more particles, a fine
 Screening hides the extra force from modified gravity in dense regions, so the model still passes Solar System tests. `gravity_model_screening = true` turns on Hi-COLA's approximate screening, described on [the theory page](theory.md#force-and-growth); `false` applies the unscreened (linear) extra force everywhere. It is tuned by `gravity_model_HiCOLA_smoothing_filter`, `gravity_model_HiCOLA_smoothing_scale_over_boxsize`, `gravity_model_screening_enforce_largescale_linear`, and `gravity_model_screening_linear_scale_hmpc` (in h/Mpc).
 
 ```{warning}
-The screening approximation is calibrated per theory. Check it for each new theory; K-mouflage needs the settings from its [paper](references.md#hi-cola-applications-and-validation).
+The screening approximation is calibrated per theory. Check it for each new theory, using the settings from that theory's [validation paper](references.md#hi-cola-applications-and-validation) where one exists.
 ```
+
+The solver also supports other `gravity_model` values, each with its own screening settings in the template. All of them use `gravity_model_screening`, `gravity_model_screening_enforce_largescale_linear` and `gravity_model_screening_linear_scale_hmpc` as above:
+
+| `gravity_model` | Model | Screening settings |
+| --- | --- | --- |
+| `"HiCOLA"` | Horndeski theory from the frontend tables | `gravity_model_HiCOLA_smoothing_filter`, `gravity_model_HiCOLA_smoothing_scale_over_boxsize` |
+| `"Geff"` | Effective gravitational constant $G_{\mathrm{eff}}(a)/G$ read from a file | None; the extra force is linear |
+| `"mbeta"` | Scalar field with mass $m(a)$ and coupling $\beta(a)$ | `gravity_model_screening_efficiency` scales the amount of screening |
+| `"f(R)"` | Hu–Sawicky $f(R)$ | `gravity_model_screening_efficiency`; `gravity_model_fofr_exact_solution = true` solves the full equation instead (slow, for testing) |
+| `"Symmetron"` | Symmetron | `gravity_model_screening_efficiency`; `gravity_model_symmetron_exact_solution = true` solves the full equation instead |
+| `"DGP"` | DGP braneworld | `gravity_model_dgp_smoothing_filter`, `gravity_model_dgp_smoothing_scale_over_boxsize`; `gravity_model_dgp_exact_solution = true` solves the full equation instead |
+| `"GR"` | General relativity | None |
+
+The exact solutions use a multigrid solver controlled by the `multigrid_*` keys.
 
 Other settings are described in the [solver README](repo:HiCOLA/FML/COLASolver/README.md).
 
@@ -106,6 +120,6 @@ from HiCOLA import backend
 backend.run("run.lua", cwd="/path/to/simulation")
 ```
 
-Relative Lua paths resolve from `cwd`. A failed run raises `subprocess.CalledProcessError`; `capture_output` and `timeout` are passed to `subprocess.run`. `backend.run` starts a single process; to use an MPI Makefile build, set `HICOLA_BACKEND_EXECUTABLE` and launch with `mpiexec` yourself. EuclidEmulator2 reference predictions, for ΛCDM and w0waCDM only, read `EuclidEmulator2.dat`, which the conda package and CMake build install with the solver; a Makefile build reads it from the FML source tree.
+Relative Lua paths resolve from `cwd`. A failed run raises `subprocess.CalledProcessError`; `capture_output` and `timeout` are passed to `subprocess.run`. `backend.run` starts a single process; to use an MPI Makefile build, set `HICOLA_BACKEND_EXECUTABLE` and launch with `mpiexec` yourself. For ΛCDM and w0waCDM runs, the solver can also output a reference non-linear power spectrum from EuclidEmulator2, a fast emulator trained on simulations. It needs the file `EuclidEmulator2.dat`: the conda package and CMake build install it automatically, and a Makefile build reads it from the FML source folder, so keep that folder in place.
 
 Check the exit status and `run.log`, then the [outputs](outputs.md). Save particles (`output_particles = true`, `output_redshifts`, `output_fileformat`) only when you need them later, for example to reuse exact initial conditions or build an external halo catalogue.
