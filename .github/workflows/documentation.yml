@@ -90,11 +90,6 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: write
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     env:
       MPLBACKEND: Agg
       RELEASE_TAG: ${{ github.ref_name }}
@@ -171,6 +166,22 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/pages-deploy
+
+  # Deploying in its own job lets the Pages artifact finish registering after upload.
+  documentation_deploy:
+    needs: documentation_publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: documentation-deploy
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy the committed gh_pages site
         id: deployment
         uses: actions/deploy-pages@v4
