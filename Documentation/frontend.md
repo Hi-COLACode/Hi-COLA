@@ -48,4 +48,4 @@ The numerical and cosmology file sets the background cosmology the model is solv
 | `h`, `Omega_r0h2`, `Omega_b0h2`, `Omega_c0h2` | Reduced Hubble constant and physical densities. |
 | `Omega_r0`, `Omega_m0` | Direct densities, or `None` to derive them from the physical densities. |
 
-**Keep `Omega_m0 = None`:** the direct-matter branch reads `Omega_r0` by mistake. Successful integration does not establish physical viability; check convergence by varying `Npoints` and the numerical settings.
+Successful integration does not establish physical viability; check convergence by varying `Npoints` and the numerical settings.
