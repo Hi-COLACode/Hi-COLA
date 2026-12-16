@@ -15,7 +15,7 @@
       <a href="https://codecov.io/gh/Hi-COLACode/Hi-COLA"><img alt="Coverage" src="https://codecov.io/gh/Hi-COLACode/Hi-COLA/branch/Hi-COLA_public/graph/badge.svg"></a><br>
       <a href="https://pypi.org/project/hicola-frontend/"><img alt="PyPI" src="https://img.shields.io/pypi/v/hicola-frontend"></a><br>
       <a href="https://anaconda.org/conda-forge/hi-cola"><img alt="Conda" src="https://img.shields.io/conda/vn/conda-forge/hi-cola"></a><br>
-      <a href="https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/documentation.yml"><img alt="Documentation" src="https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/documentation.yml/badge.svg"></a><br>
+      <a href="https://hi-colacode.github.io/Hi-COLA/"><img alt="Documentation" src="https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/documentation.yml/badge.svg"></a><br>
       <a href="https://github.com/Hi-COLACode/Hi-COLA/tags"><img alt="Latest tag" src="https://img.shields.io/github/v/tag/Hi-COLACode/Hi-COLA?sort=semver&label=latest%20tag"></a>
     </td>
   </tr>
@@ -25,11 +25,11 @@ Hi-COLA is a package that runs fast, approximate N-body simulations of non-linea
 
 Hi-COLA is not hard-coded to solve specific Horndeski theories, but is designed to be generic with respect to the reduced Horndeski class. Given an input Lagrangian, Hi-COLA's frontend dynamically constructs the appropriate field equations and consistently solves for the cosmological background, linear growth, and screened fifth force of that theory. This is passed to the backend, an adaptation of the FML library, where a hybrid N-body simulation at significantly reduced computational and temporal cost compared to traditional N-body codes is run. By analysing the particle snapshots, one is able to study the formation of structure through statistics like the matter power spectrum.
 
-Start with the [documentation pages](Documentation/README.md): installation with pip or conda, a quickstart with example simulations, model and simulation configuration, outputs and plotting, and the [theory and equations](Documentation/theory.md).
+Start with the [documentation pages](https://hi-colacode.github.io/Hi-COLA/): installation with pip or conda, a quickstart with example simulations, model and simulation configuration, outputs and plotting, and the [theory and equations](https://hi-colacode.github.io/Hi-COLA/current/theory.html).
 
-See [versioning](Documentation/versioning.md) for how releases are numbered and which parts of Hi-COLA that covers.
+See [versioning](https://hi-colacode.github.io/Hi-COLA/current/versioning.html) for how releases are numbered and which parts of Hi-COLA that covers.
 
-Install the Python frontend with `pip install hicola-frontend` and import it as `HiCOLA`. See [installation](Documentation/installation.md) for the compiled simulation backend.
+Install the Python frontend with `pip install hicola-frontend` and import it as `HiCOLA`. See [installation](https://hi-colacode.github.io/Hi-COLA/current/installation.html) for the compiled simulation backend.
 
 Also see [our paper introducing Hi-COLA](https://iopscience.iop.org/article/10.1088/1475-7516/2023/03/040) [(pre-print version)](https://arxiv.org/abs/2209.01666), where we detail the work gone into creating the first version of Hi-COLA. We encourage the community to use Hi-COLA for their own research, and request that you cite us as detailed in the user manual (a handy bibtex is also provided there).
 
