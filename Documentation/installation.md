@@ -52,4 +52,3 @@ make -C HiCOLA/FML/COLASolver FML_INCLUDE="$PWD/HiCOLA" -j2
 
 **Docker.** The repository `Dockerfile` provides all build and run dependencies; the [example simulations](examples.md#run-the-examples) use it.
 
-Earlier releases were tested with NumPy 1.23.5, SciPy 1.10.0, SymPy 1.11.1, ConfigObj 5.0.8, FFTW 3.3.8, GSL 2.4, and Lua 5.4.1. With Apple Clang, a repeated template default argument in `FriendsOfFriends/FoF.h` may need removing, or use GCC.
