@@ -49,5 +49,5 @@ The numerical and cosmology file sets the background cosmology the model is solv
 | `Omega_r0`, `Omega_m0` | Direct densities, or `None` to derive them from the physical densities. |
 
 ```{hint}
-Successful integration does not establish physical viability; check convergence by varying `Npoints` and the numerical settings.
+Successful integration does not establish physical viability. To check convergence, run the frontend again with a different `Npoints` and `output_directory`, then [plot the frontend tables](plotting.md) of the new run with the first run as the reference. The ratio panels should stay within the accuracy you need. If they do not, increase `Npoints`.
 ```
