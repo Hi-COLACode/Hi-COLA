@@ -1,6 +1,6 @@
 # Simulation gallery
 
-Figures from simulations at scientific resolution. The [example simulations](../examples.md) are small runs for checking an installation.
+Figures from simulations at scientific resolution.
 
 ```{include} ../_generated/simulations.md
 ```
