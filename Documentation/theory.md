@@ -1,182 +1,220 @@
 # Theory
 
-Hi-COLA explores how gravity models affect nonlinear structure. A model is given as a Lagrangian in reduced Horndeski gravity (scalar-tensor theories whose gravitational waves travel at the speed of light). The frontend builds and solves its background equations; the backend uses the resulting tables in a COmoving Lagrangian Acceleration (COLA) simulation with approximate Vainshtein screening. K-mouflage needs model-specific settings; the generic prescription is not a chameleon solver.
+## Hi-COLA philosophy
+
+The primary purpose of Hi-COLA is to enable rapid exploration of the effects of different modified gravity models on nonlinear large-scale structure scales. Notably, the word 'different' here does **not** mean 'the user selects from a menu of pre-defined gravity models'. Instead, the goal of Hi-COLA is to enable the user to freely specify their own gravity model for simulation 'on the fly'. Furthermore, we wished this task to be as easy as possible for someone who does not have extensive experience in cosmological simulations, e.g. a user with a primarily theoretical/model-building background.
+
+For this reason, Hi-COLA has been designed to accept input in the form of a Lagrangian for gravity, immediately connecting the code to the way new models are naturally formulated. Now, given the near-infinite flexibility that Lagrangians possess, some degree of restriction had to be imposed in the name of computational feasibility. For this reason, Hi-COLA has been designed to handle general gravity models that fall within the reduced Horndeski class – see section 2 of the [release paper](references.md#citation) for a detailed description.
+
+With this choice of the reduced Horndeski class, the acronym Hi-COLA was born ('Horndeski gravity In the COmoving Lagrangian Acceleration method'). We may seek to generalise the code's capabilities beyond the parent reduced Horndeski Lagrangian in future releases.
+
+```{important}
+The current release of Hi-COLA is only suitable for use in theories which implement Vainshtein screening. Chameleon screened-theories cannot yet be fully realised. Lifting this restriction is one of the developer team's top priorities, to be in-keeping with our philosophy above. We hope to make this feature public in a future release of Hi-COLA; this documentation and the code website will make it clear when this has happened.
+```
+
+## The structure of Hi-COLA
+
+Hi-COLA contains two major building blocks: 1) a *frontend*, and 2) the COLA solver itself.
+
+1. The frontend receives the input gravity model from the user, and is responsible for computing all necessary quantities related to the cosmological expansion history of that model (we will refer to this later as 'pre-computation'). It does this via the use of symbolic algebra routines (courtesy of Ashim Sen Gupta) that manipulate the user's chosen Lagrangian algebraically, before converting those algebraic outputs into solvable numerical functions.
+2. These precomputed quantities are then passed into a COLA solver suite, adapted from the FML library by Hans Winther. This part of the code is effectively the true simulation, making use of the [COLA algorithm](https://arxiv.org/abs/1301.0322) to produce reasonably accurate outputs at modest computational cost.
+
+At present, the code blocks 1) and 2) are to be run in turn, manually. The frontend can be used in standalone mode to compute the background expansion history of a user-specified model. This can be useful to check a model produces a cosmological expansion history consistent with some chosen requirements; see section 5.1 of the [code presentation paper](references.md#citation) for an example of what constitutes a minimal, viable expansion.
+
+A diagram showing the inputs, outputs and flow of key quantities around Hi-COLA is shown below.
 
 ![Hi-COLA frontend and backend workflow](images/workflow.svg)
 
-| Stage | Code | Role |
-| --- | --- | --- |
-| Frontend | [expression_builder.py](repo:HiCOLA/Frontend/expression_builder.py), [numerical_solver.py](repo:HiCOLA/Frontend/numerical_solver.py), [generate_simulation_input.py](repo:HiCOLA/Frontend/generate_simulation_input.py) | Symbolic equations, closure, background integration, table export. |
-| Backend | [Cosmology_HiCOLA.h](repo:HiCOLA/FML/COLASolver/src/Cosmology_HiCOLA.h), [GravityModel_HiCOLA.h](repo:HiCOLA/FML/COLASolver/src/GravityModel_HiCOLA.h), [COLA.h](repo:HiCOLA/FML/COLASolver/src/COLA.h) | Spline the tables, compute growth and forces, evolve particles. |
+## Modified forces and expansion in Hi-COLA
 
-Notation: $K_X=\partial K/\partial X$, and primes denote $d/dx$ with $x=\ln a$. The theory functions are $K(\phi,X)$, $G_3(\phi,X)$, and $G_4(\phi)$.
+Three key ingredients are needed to perform a COLA simulation:
 
-## Force and growth
+1. The expansion of the simulation box.
+2. The forces between particles.
+3. First and second-order growth factors computed in Lagrangian Perturbation Theory (LPT).
 
-The total force on a particle is
+For 1), we only need $E=H/H_0$ and $E'/E$, which the Hi-COLA frontend computes directly by solving the modified Friedmann equations appropriate for the user-specified theory (see section 2.1 of the [code presentation paper](references.md#citation), and [Frontend equations of motion](#frontend-equations-of-motion) below).
 
-$$
-F_{\mathrm{tot}}=F_N\frac{G_{G_4}}{G_N}\,[1+\beta(a)\,\mathcal S(\chi)],
-\qquad
-\mathcal S(\chi)=\frac{2}{\chi}\left(\sqrt{1+\chi}-1\right),
-$$
-
-with $\mathcal S\to1$ for small $\chi$. The force table supplies $G_{G_4}/G_N$, $\beta$, and $\chi/\delta_m$, computed from the background as
+For 2), our expression for the modified force law, including the screened fifth force, is
 
 $$
-\beta=-(\alpha_1+\alpha_2)\mathcal C,\qquad
-\frac{\chi}{\delta_m}=\frac{\mathcal B\mathcal C\,\Omega_{m0}}{E^2a^3},
-$$
+F_{\mathrm{tot}} = F_{\mathrm{N}}\frac{G_{G_4}}{G_{\mathrm{N}}}\left[1+\beta S\right],
+$$ (eq-force)
 
-and the simulation supplies the local density contrast $\delta_m$. Smoothing and large-scale blending are set by the [screening options](backend.md#screening). The LPT growth factors obey
-
-$$
-D_1''=\frac{3\Omega_{m0}}{2E^2a^3}\frac{G_{\mathrm{eff}}}{G_N}D_1-\left(2+\frac{E'}E\right)D_1',
-\qquad
-D_2''=\frac{3\Omega_{m0}}{2E^2a^3}\frac{G_{\mathrm{eff}}}{G_N}\left(D_2-D_1^2\right)-\left(2+\frac{E'}E\right)D_2',
-$$
-
-with $G_{\mathrm{eff}}/G_N=1+\beta(a)$. $D_2$ omits the screening correction to second-order growth, which the original validation found subdominant for its models; particle forces include screening. Section 3.1 of the [presentation paper](references.md#citation) gives the derivation.
-
-## Dimensions and mass ratios
-
-In geometric units $c=\hbar=1$, the dimensionful action is
+where $\beta$ is the coupling (a function of redshift only), and $S$ is the screening coefficient defined by
 
 $$
-S=\int d^4x\,\sqrt{-g}\left[
-\widetilde G_4(\widetilde\phi)R
-+\widetilde K(\widetilde\phi,\widetilde X)
--\widetilde G_3(\widetilde\phi,\widetilde X)\Box\widetilde\phi
--M_P^2\Lambda+\mathcal L_m\right],
+S=\frac{2}{\chi}\left(\sqrt{1+\chi}-1\right).
 $$
 
-where $\widetilde X=-g^{\mu\nu}\partial_\mu\widetilde\phi\,\partial_\nu\widetilde\phi/2$ and, on a homogeneous background, $\widetilde X=\dot{\widetilde\phi}^{\,2}/2$.
+See section 3.1 in the [code presentation paper](references.md#citation) for derivation of these expressions. Here $\chi$ is a combination of redshift-dependent background quantities, multiplied by the density perturbation $\delta_m$. The Hi-COLA frontend precomputes the quantities $\beta$ and $\chi/\delta_m$ for the user-specified theory, since these only require solution of the Friedmann equations. The density $\delta_m$ is computed in the simulation from the distribution of particles, and together with the frontend inputs is assembled to form the screening factor $S$ above. With $S$ in hand, via {eq}`eq-force` we can compute the screened fifth forces between particles in the simulation.
 
-| Quantity | Mass dimension |
-| --- | --- |
-| $\widetilde\phi$ | $M$ |
-| $\widetilde X$, $\widetilde K$ | $M^4$ |
-| $\widetilde G_3$ | $M$ |
-| $\widetilde G_4$ | $M^2$ |
-| $H$, $\partial_t$ | $M$ |
-
-Write $\widetilde\phi=M_s\phi$, $H=H_0E$, and choose constant function normalisations $C_K$, $C_3$, and $C_4$ such that
+Now for 3). In Hi-COLA the first and second order growth factors $D_1$ and $D_2$ are computed in LPT by solving:
 
 $$
-\widetilde K=C_KK,\qquad \widetilde G_3=C_3G_3,\qquad
-\widetilde G_4=C_4G_4.
+\begin{aligned}
+D_1'' &= \frac{3}{2}\frac{\Omega_{m0}}{E^2a^3}\frac{G_{\mathrm{eff}}}{G_{\mathrm{N}}}D_1-\left(2+\frac{E'}{E}\right)D_1',\\
+D_2'' &= \frac{3}{2}\frac{\Omega_{m0}}{E^2a^3}\frac{G_{\mathrm{eff}}}{G_{\mathrm{N}}}\left[D_2-D_1^2\right]-\left(2+\frac{E'}{E}\right)D_2',
+\end{aligned}
 $$
 
-The manual's function normalisations include $C_K=M_K^2H_0^2$, $C_3=M_{G_3}$, and $C_4=M_{G_4}^2$. A convention using $C_K=\widehat M_K^4$ is an equivalent way to specify a constant with mass dimension four, provided all coefficients are transformed consistently.
+where $G_{\mathrm{eff}}/G_{\mathrm{N}}=1+\beta$. These equations assume a linear modification to gravity; to be more accurate, the equation for the second order growth factor should include the leading order screening impact. However, we have confirmed that this assumption in the LPT equations does not significantly affect the power spectra produced by the COLA simulation code for sensible simulation parameter choices. This is because the impact of LPT is subdominant to the impact of forces between particles in the simulations computed using {eq}`eq-force` that do include screening.
 
-Because $d/dt=H\,d/dx$,
+For further information about LPT equations and their use in COLA with modified gravity, see [arXiv:1703.00879](https://arxiv.org/abs/1703.00879) and [arXiv:1705.08165](https://arxiv.org/abs/1705.08165).
 
-$$
-\widetilde X=M_s^2H_0^2X,\qquad X=\frac{E^2}{2}(\phi')^2.
-$$
+## Frontend equations of motion
 
-For any function $\widetilde F=C_FF$, define $C_X=M_s^2H_0^2$. Derivative conversions follow the chain rule:
+### Action and massless variables
 
-$$
-F_X=\frac{C_X}{C_F}\widetilde F_{\widetilde X},\quad
-F_\phi=\frac{M_s}{C_F}\widetilde F_{\widetilde\phi},\quad
-F_{XX}=\frac{C_X^2}{C_F}\widetilde F_{\widetilde X\widetilde X},
-$$
+Here we outline the equations solved for by the frontend of Hi-COLA. For a more contextual reading of what these equations are eventually used for, one can refer to the [code presentation paper](references.md#citation). In brief, the frontend solves for the isotropic and homogeneous background for theories described by the following action:
 
 $$
-F_{X\phi}=\frac{C_XM_s}{C_F}\widetilde F_{\widetilde X\widetilde\phi},\qquad
-F_{\phi\phi}=\frac{M_s^2}{C_F}\widetilde F_{\widetilde\phi\widetilde\phi}.
+S=\int d^4x\sqrt{-g}\left(\tilde G_4(\tilde\phi)R+\tilde K(\tilde\phi,\tilde X)-\tilde G_3(\tilde\phi,\tilde X)\Box\tilde\phi-M_{\mathrm{P}}^2\Lambda+\mathcal{L}_m\right).
+$$ (eq-action)
+
+We call this class of scalar-tensor theories the reduced Horndeski class. These are Horndeski theories where gravitational waves travel at lightspeed. Quantities in {eq}`eq-action` are denoted with tildes to indicate they carry dimensions. The code works with dimensionless analogues of these quantities, and here we will denote them without tildes.
+
+Let us review the mass dimensions of the various components of the action. We work in geometric units where $c=h=1$, which has the effect of allowing us to freely interchange length, time and inverse mass dimensions, $L=T=M^{-1}$. This follows from $[c]=LT^{-1}$, and $[h]=MT$ if $c=1$ is assumed and used to exchange $L$ for $T$.
+
+$$
+[\tilde\phi]=M,\qquad [\tilde K]=M^4,\qquad [\tilde G_3]=M,\qquad [\tilde G_4]=M^2.
 $$
 
-These identities cover the derivative conversions for $K$, $G_3$, and $G_4$ without mixing the two $K$ normalisation conventions. In the reduced theory $G_4$ depends only on $\phi$.
+We define dimensionless (untilded) versions of these objects through the following equations:
 
-The frontend accepts the seven ratios `M_pG4`, `M_KG4`, `M_G3s`, `M_sG4`, `M_G3G4`, `M_Ks`, and `M_gp`. The notation $M_{ab}$ means $M_a/M_b$; for example `M_pG4` is $M_P/M_{G_4}$. `M_gp` is carried in the input list but is not used by the current `create_Horndeski` expressions. Their default is one. Non-unit choices require consistent dimensional conventions across the theory, initial conditions, and callbacks; see the [frontend reference](frontend.md#theory-file).
+$$
+\tilde\phi=M_s\phi,\qquad \tilde K=M_K^2H_0^2K,\qquad \tilde G_3=M_{G3}G_3,\qquad \tilde G_4=M_{G4}^2G_4,\qquad H=H_0E.
+$$
 
-For clarity, the background formulas below use **all mass ratios equal to one**, the supplied examples' default. The [expression-builder API](api/index.rst) and its source retain the ratio factors for the general case. These formulas do not describe a second, separately validated implementation of the equations.
+The quantities of the form $M_a$ are the mass scales of the associated functions. When we take ratios of mass scales we use the following notation to summarise them: $M_a/M_b\equiv M_{ab}$. We call quantities of this form 'mass ratios'. Note that factors of $H_0$ have also appeared in a few places, the origins of which will be made clear by the example below. The next task is to define a dimensionless analogue of $\tilde X$. First, let us take a moment to check what the mass dimension of $\tilde X$ is,
 
-## Closure and scalar density
+$$
+[\partial_t]=T^{-1}=M \implies [\tilde X]=\left([\partial_t][\tilde\phi]\right)^2=\frac{M^2}{T^2}=M^4.
+$$
 
-The non-dynamical Friedmann constraint is
+We can change variables to $x=\ln(a)$ (which is dimensionless), which will help expose what to define as $X$. Derivatives with respect to $x$ are denoted by a prime ($'$).
+
+$$
+\tilde X=\frac{1}{2}\left(\partial_t\tilde\phi\right)^2=\frac{M_s^2}{2}\left(\partial_t\phi\right)^2=\frac{M_s^2H^2}{2}\left(\partial_x\phi\right)^2\equiv\frac{M_s^2H^2}{2}(\phi')^2.
+$$
+
+Rather than having part of the mass dimension carried by $H$, which is a function, we can instead define $X$ through
+
+$$
+X=\frac{H^2}{2H_0^2}(\phi')^2\equiv\frac{E^2(\phi')^2}{2}
+$$
+
+so that
+
+$$
+\tilde X=M_s^2H_0^2X.
+$$
+
+We are now in a position to use these dimensionless quantities to construct dimensionless analogues of derivatives of the Horndeski functions. Below we show the steps for how this is done for $K_X$, with all the other quantities being constructed in a similar fashion.
+
+$$
+K_X=M_K^4\frac{\partial K}{\partial\tilde X}\partial_X\tilde X
+=M_K^4\tilde K_{\tilde X}\,\partial_X\left(\frac{X}{M_s^2H_0^2}\right)=\frac{M_K^4}{M_s^2H_0^2}\tilde K_{\tilde X}
+$$
+
+Note that one could make the further choice $M_K^4=\hat M_K^2H_0^2$, where $\hat M_K$ is now a mass scale to be chosen. Likewise:
+
+$$
+\begin{aligned}
+K_\phi &= \frac{M_K^4}{M_s}\tilde K_{\tilde\phi}, &
+K_{XX} &= \left(\frac{M_K}{M_sH_0}\right)^4\tilde K_{\tilde X\tilde X}, &
+K_{X\phi} &= \frac{M_K^4}{M_s^3H_0^2}\tilde K_{\tilde X\tilde\phi},\\
+G_{3X} &= \frac{M_{G3}}{M_s^2H_0^2}\tilde G_{3\tilde X}, &
+G_{3XX} &= \frac{M_{G3}}{M_s^4H_0^4}\tilde G_{3\tilde X\tilde X}, &
+G_{3\phi} &= \frac{M_{G3}}{M_s}\tilde G_{3\tilde\phi},\\
+G_{3\phi X} &= \frac{M_{G3}}{M_s^3H_0^2}\tilde G_{3\tilde\phi\tilde X}, &
+G_{3\phi\phi} &= \frac{M_{G3}}{M_s^2}\tilde G_{3\tilde\phi\tilde\phi}, &
+G_{4\phi} &= \frac{M_{G4}^2}{M_s}\tilde G_{4\tilde\phi},\\
+G_{4\phi\phi} &= \frac{M_{G4}^2}{M_s^2}\tilde G_{4\tilde\phi\tilde\phi}, &
+G_{4\phi X} &= \frac{M_{G4}^2}{M_s^3H_0^2}\tilde G_{4\tilde\phi\tilde X}, &
+G_{4X} &= \frac{M_{G4}^2}{M_s^2H_0^2}\tilde G_{4\tilde X}.
+\end{aligned}
+$$
+
+### Equations of motion
+
+The equations of motion the frontend solves for numerically, using `odeint` from the package SciPy, are as shown in {eq}`eq-eprime`, {eq}`eq-friedmann` and {eq}`eq-phi`. In Hi-COLA, the file containing the functions that encode these expressions is [expression_builder.py](repo:HiCOLA/Frontend/expression_builder.py). For example, the code analogue of {eq}`eq-eprime` is the `EprimeEODERHS` function.
+
+The dynamical Friedmann equation is
+
+$$
+\begin{aligned}
+\frac{E'}{E}={}&\left(1+\frac{M_{G3G4}M_{sG4}}{2}\frac{\tilde X\tilde G_{3\tilde X}}{\tilde G_4}\frac{\tilde B_1}{\tilde A}-\frac{\tilde G_{4\tilde\phi}}{2\tilde G_4}\frac{\tilde B_1}{\tilde A}\right)^{-1}\Bigg\{\\
+&-\frac{1}{4\tilde G_4}\left[\frac{M_{KG4}^2}{E^2}\tilde K-\frac{2M_{sG4}M_{G3G4}}{E^2}\tilde X\tilde G_{3\tilde\phi}+4\tilde G_{4\tilde\phi}\tilde\phi'+\frac{4}{E^2}\tilde X\tilde G_{4\tilde\phi\tilde\phi}\right]\\
+&-\frac{1}{2}\left(\frac{M_{pG4}^2(\Omega_r-3\Omega_\Lambda)}{2\tilde G_4}+3\right)-M_{G3G4}M_{sG4}\frac{\tilde X\tilde G_{3\tilde X}}{2\tilde G_4}\frac{\tilde B_2}{\tilde A}+\frac{\tilde G_{4\tilde\phi}}{2\tilde G_4}\frac{\tilde B_2}{\tilde A}\Bigg\}
+\end{aligned}
+$$ (eq-eprime)
+
+As a reminder, quantities like $M_{G3G4}$ denote the mass ratio $M_{G3}/M_{G4}$. The non-dynamical Friedmann equation is
 
 $$
 1=\Omega_m+\Omega_r+\Omega_\phi+\Omega_\Lambda,
-$$
+$$ (eq-friedmann)
 
-with the unit-ratio expression
-
-$$
-\begin{aligned}
-\Omega_\phi={}&(\Omega_m+\Omega_r+\Omega_\Lambda)
-\left(\frac{1}{2G_4}-1\right)\\
-&+\frac{1}{3G_4}\left[
-\frac{XK_X}{E^2}-\frac{K}{2E^2}
-+3X\phi'G_{3X}-\frac{XG_{3\phi}}{E^2}-3\phi'G_{4\phi}
-\right].
-\end{aligned}
-$$
-
-The frontend solves this constraint for a selected initial value or model parameter. It is encoded by `omega_phi` and `fried_closure`; the latter returns the constraint residual after substituting $X=E^2(\phi')^2/2$.
-
-## Dynamical equations
-
-Define the auxiliary functions appearing in `EprimeEODERHS` and `phiprimeprimeODERHS`:
+where
 
 $$
 \begin{aligned}
-A={}&K_X-G_{3\phi}+2XG_{3\phi X}\\
-&+6E^2\phi'(G_{3X}+XG_{3XX})
-+E^2(\phi')^2(K_{XX}-2G_{3\phi X}),
+\Omega_\phi={}&(\Omega_r+\Omega_m+\Omega_\Lambda)\left(\frac{M_{pG4}^2}{2G_4}-1\right)+\frac{1}{3G_4}\Bigg[\frac{M_{KG4}^2}{E^2}XK_X-\frac{M_{KG4}^2}{2E^2}K+3M_{G3s}M_{sG4}X\phi'\tilde G_{3\tilde X}\\
+&-\frac{M_{G3G4}M_{sG4}}{E^2}XG_{3\phi}-3\phi'G_{4\phi}\Bigg]
 \end{aligned}
 $$
 
-$$
-B_1=6XG_{3X}-6G_{4\phi},
-$$
+which is used as a constraint equation to fix one of the initial conditions of the given reduced Horndeski model. Finally, for the equation of motion for the scalar field, we first define
 
 $$
 \begin{aligned}
-B_2={}&3\phi'(K_X-2G_{3\phi}+2XG_{3\phi X})
-+(\phi')^2(K_{X\phi}-2G_{3\phi\phi})-\frac{K_\phi}{E^2}\\
-&-12G_{4\phi}+18XG_{3X}+\frac{2XG_{3\phi\phi}}{E^2}.
+\tilde A={}&M_{Ks}^2\tilde K_{\tilde X}-M_{G3s}\tilde G_{3\tilde\phi}+2\tilde XM_{G3s}\tilde G_{3\tilde\phi\tilde X}\\
+&+E^2\left(6\tilde\phi'\left[M_{G3s}\tilde G_{3\tilde X}+\tilde XM_{G3s}\tilde G_{3\tilde X\tilde X}\right]+\tilde\phi'^2\left\{M_{Ks}^2\tilde K_{\tilde X\tilde X}-2M_{G3s}\tilde G_{3\tilde\phi\tilde X}\right\}\right)
 \end{aligned}
 $$
 
-Writing $q=E'/E$, the current builder's unit-ratio algebra is
+and
 
 $$
-q=\frac{
--\dfrac{K-2XG_{3\phi}+4XG_{4\phi\phi}}{4G_4E^2}
--\dfrac{G_{4\phi}\phi'}{G_4}
--\dfrac12\left[\dfrac{\Omega_r-3\Omega_\Lambda}{2G_4}+3\right]
-+\dfrac{(G_{4\phi}-XG_{3X})B_2}{2G_4A}
-}{1+\dfrac{(XG_{3X}-G_{4\phi})B_1}{2G_4A}},
+\begin{aligned}
+B_1={}&6M_{G3s}\tilde X\tilde G_{3\tilde X}-6M_{G4s}^2\tilde G_{4\tilde\phi},\\
+B_2={}&3\tilde\phi'\left[M_{Ks}^2\tilde K_{\tilde X}-2M_{G3s}\tilde G_{3\tilde\phi}+2M_{G3s}\tilde X\tilde G_{3\tilde\phi\tilde X}\right]+(\tilde\phi')^2\left[M_{Ks}^2\tilde K_{\tilde X\tilde\phi}-2M_{G3s}\tilde G_{3\tilde\phi\tilde\phi}\right]-\frac{M_{Ks}^2}{E^2}\tilde K_{\tilde\phi}\\
+&-12M_{G4s}^2\tilde G_{4\tilde\phi}+18M_{G3s}\tilde X\tilde G_{3\tilde X}+\frac{2M_{G3s}\tilde X\tilde G_{3\tilde\phi\tilde\phi}}{E^2}
+\end{aligned}
 $$
 
-$$
-\phi''=-\frac{B_1q+B_2}{A}-q\phi'.
-$$
-
-Matter and radiation obey
+so that the equation of motion for the scalar field is
 
 $$
-\Omega_m'=-\Omega_m(3+2q),\qquad
-\Omega_r'=-\Omega_r(4+2q).
-$$
+\phi''=-\frac{\tilde B}{\tilde A}-\frac{E'}{E}\phi'.
+$$ (eq-phi)
 
-For a constant cosmological constant, $\Omega_\Lambda\propto E^{-2}$ and therefore $\Omega_\Lambda'=-2q\Omega_\Lambda$ when $E$ is the physical $H/H_0$.
-
-The numerical solver integrates in $\ln a$ using `solve_ivp` with RK45. Small values of $A$ enter the solver's threshold handling; consult the API and validate convergence rather than assuming the threshold produces a physical solution at a singularity. The current `G3_func` `phi` selector has a known derivative defect, so explicitly $\phi$-dependent $G_3$ models need independent validation before these nominal derivative expressions can be treated as the computed solution.
-
-## Initial conditions and rescaling
-
-In an unrescaled model, present-day $E_0=1$ by definition. The remaining background initial values include $\phi'_0$, $\Omega_{m0}$, $\Omega_{r0}$, and the model's constants; closure removes one free choice. The scalar fraction sets
+Along with these equations of motion we also use the evolution equations for the matter and radiation density parameters,
 
 $$
-\Omega_{\mathrm{DE},0}=1-\Omega_{m0}-\Omega_{r0},\qquad
-\Omega_{\Lambda0}=(1-f_\phi)\Omega_{\mathrm{DE},0}.
+\Omega_m'=-\Omega_m\left(3+\frac{2E'}{E}\right),\qquad
+\Omega_r'=-\Omega_r\left(4+\frac{2E'}{E}\right).
 $$
 
-Thus $f_\phi=1$ assigns all present dark energy to the scalar and $f_\phi=0$ assigns it to the cosmological constant.
+### Initial conditions and rescaling symmetries
 
-For a cubic Galileon, $K\propto X$, $G_3\propto X$, and $G_4=1/2$. Imposing a late-time de Sitter limit requires $E'=0$ and $\phi''=0$, adding relations between model parameters. The supplied examples exploit this by using $U=E/E_{\mathrm{dS}}$ and correspondingly rescaled parameters. `Hubble0` then specifies $U_0$, rather than one. Do not mix rescaled parameters with unrescaled initial values. See section 2.3 of the [presentation paper](references.md#citation) for the full construction.
+Therefore, the initial conditions to solve for the background are $\phi_0'$, $\Omega_{m0}$, $\Omega_{r0}$, with $E_0=1$ by definition. In addition to these are any model parameters that are introduced in the definitions of $K$, $G_3$, $G_4$. Since {eq}`eq-friedmann` is a constraint equation, it can be used to fix one of the initial conditions or model parameters. However, note that the initial conditions may be different if one opts to exploit a rescaling symmetry of a given reduced Horndeski model; this may lead to cases where one must specify the initial condition for the re-scaled Hubble function.
 
+To give an example, one can consider a cubic Galileon (defined by $K,G_3\propto X$ and $G_4=1/2$) with the additional constraint that it possesses a de Sitter-space limit at late times. This is achieved by demanding $E'(a_{\mathrm{dS}})=\phi''(a_{\mathrm{dS}})=0$. By applying these conditions to our equations of motion we find two extra constraint equations, leading to a reduction of the number of model parameters. On top of this though, these de Sitter constraint equations also encourage a rescaling of the cubic Galileon parameters, and the variables for the Hubble function and the scalar field. Therefore, in this scenario one may no longer have the advantage of using $E$ to represent the Hubble rate, and having its initial condition fixed by definition. See section 2.3 of the [code presentation paper](references.md#citation) for the details of this rescaling procedure.
+
+For this reason, the names of the variables in the frontend `.ini` parameter files are generic, e.g. the initial condition for the Hubble function is called `Hubble0` as opposed to `E_0`, to account for the fact that one may choose to rescale quantities to forms different from those outlined here. It should be noted that ultimately the way in which the frontend 'knows' which rescaling is in use comes from which initial condition was supplied. We can say Hi-COLA used $E$ for the Hubble rate if the value for `Hubble0` was set as 1, for instance.
+
+### Pre-force computation
+
+Once the frontend has solved for the background quantities, the next step is to compute the pre-force quantities that make up the fifth force expression. We say 'pre-force' because the fifth force has some density dependence, and this is something that must come from the backend during the hybrid N-body simulation. Thus, at this stage we are only able to compute the portion of the fifth force that depends only on the background. These quantities are $\beta$, the coupling factor, and $\chi/\delta$, the ratio of the screening factor and the overdensity. For a rundown of the steps to derive the fifth force expression, see section 3.1 of the [code presentation paper](references.md#citation). The code equivalents are defined in the same manner and with the same names; the functions can be found in [expression_builder.py](repo:HiCOLA/Frontend/expression_builder.py). For example, the function `calB` is the same quantity as the calligraphic B, i.e. $\mathcal{B}$, defined in eq. 3.7 of that paper. The key quantities required by the backend are $a$, $E$, $E'/E$, $\beta$, $\chi/\delta$. These are saved in text files and passed to the backend for use in the hybrid N-body simulation part of the Hi-COLA process.
+
+## Changes to the FML COLA solver
+
+Here we list the key structural changes made in Hi-COLA to the COLA solver provided with the FML library. The Hi-COLA frontend is original work unique to this codebase.
+
+- A new HiCOLA cosmology option via the new file [Cosmology_HiCOLA.h](repo:HiCOLA/FML/COLASolver/src/Cosmology_HiCOLA.h) allows the code to read the expansion history from a user-specified file (which we generate using the frontend).
+- A new HiCOLA gravity model option via the new file [GravityModel_HiCOLA.h](repo:HiCOLA/FML/COLASolver/src/GravityModel_HiCOLA.h) allows the code to read the pre-force quantities ($\beta$ and $\chi/\delta_m$) from a user-specified file (generated using the frontend). These quantities are described in [Modified forces and expansion in Hi-COLA](#modified-forces-and-expansion-in-hi-cola).
+- A K-mouflage gravity model option via the new file [GravityModel_kmouflage.h](repo:HiCOLA/FML/COLASolver/src/GravityModel_kmouflage.h) reads K-mouflage force tables; see the [K-mouflage paper](references.md#hi-cola-applications-and-validation).
+- [Main.cpp](repo:HiCOLA/FML/COLASolver/src/Main.cpp) selects these options and instructs the backend to read and spline the frontend's tables when they are used.
+- The LPT growth equations in [GravityModel.h](repo:HiCOLA/FML/COLASolver/src/GravityModel.h) are consistent with eq. (4.10) of [arXiv:1703.00879](https://arxiv.org/abs/1703.00879), and so with the form presented in [Modified forces and expansion in Hi-COLA](#modified-forces-and-expansion-in-hi-cola).

@@ -83,7 +83,7 @@ To find the range of $k$ you can trust, repeat a run with more particles, a fine
 
 ## Screening
 
-Screening hides the extra force from modified gravity in dense regions, so the model still passes Solar System tests. `gravity_model_screening = true` turns on Hi-COLA's approximate screening, described on [the theory page](theory.md#force-and-growth); `false` applies the unscreened (linear) extra force everywhere. It is tuned by `gravity_model_HiCOLA_smoothing_filter`, `gravity_model_HiCOLA_smoothing_scale_over_boxsize`, `gravity_model_screening_enforce_largescale_linear`, and `gravity_model_screening_linear_scale_hmpc` (in h/Mpc).
+Screening hides the extra force from modified gravity in dense regions, so the model still passes Solar System tests. `gravity_model_screening = true` turns on Hi-COLA's approximate screening, described on [the theory page](theory.md#modified-forces-and-expansion-in-hi-cola); `false` applies the unscreened (linear) extra force everywhere. It is tuned by `gravity_model_HiCOLA_smoothing_filter`, `gravity_model_HiCOLA_smoothing_scale_over_boxsize`, `gravity_model_screening_enforce_largescale_linear`, and `gravity_model_screening_linear_scale_hmpc` (in h/Mpc).
 
 ```{warning}
 The screening approximation is calibrated per theory. Check it for each new theory, using the settings from that theory's [validation paper](references.md#hi-cola-applications-and-validation) where one exists.
@@ -99,6 +99,7 @@ The solver also supports other `gravity_model` values, each with its own screeni
 | `"f(R)"` | Hu–Sawicky $f(R)$ | `gravity_model_screening_efficiency`; `gravity_model_fofr_exact_solution = true` solves the full equation instead (slow, for testing) |
 | `"Symmetron"` | Symmetron | `gravity_model_screening_efficiency`; `gravity_model_symmetron_exact_solution = true` solves the full equation instead |
 | `"DGP"` | DGP braneworld | `gravity_model_dgp_smoothing_filter`, `gravity_model_dgp_smoothing_scale_over_boxsize`; `gravity_model_dgp_exact_solution = true` solves the full equation instead |
+| `"kmouflage"` | K-mouflage, from three-column force tables | The screening settings from its [paper](references.md#hi-cola-applications-and-validation) |
 | `"GR"` | General relativity | None |
 
 The exact solutions use a multigrid solver controlled by the `multigrid_*` keys.

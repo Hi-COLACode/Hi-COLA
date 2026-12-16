@@ -13,7 +13,7 @@ The theory file defines the model: the Horndeski functions $K$, $G_3$ and $G_4$ 
 | `*_symbol`, `*_parameter` | Constants and their values, **matched by file order**, not by name. |
 | `f_phi` | Scalar fraction of present dark energy: $\Omega_{\Lambda0}=(1-f_\phi)(1-\Omega_{m0}-\Omega_{r0})$. |
 | `Hubble0`, `phiprime0` | Present-day initial values in the model's normalisation. |
-| `set_all_to_one` | Set all seven [mass ratios](theory.md#dimensions-and-mass-ratios) to one. |
+| `set_all_to_one` | Set all seven [mass ratios](theory.md#action-and-massless-variables) to one. |
 | `closure_guess_value` | Starting guess for the closure unknown. |
 
 For example, the cubic Galileon in the complete example has $K=k_1X$, $G_3=g_{31}X$ and $G_4=1/2$. Each constant is declared with a `*_symbol` key and given its value by the `*_parameter` key in the same position:
@@ -28,7 +28,7 @@ k1_parameter = -1.4785008372906538
 g31_parameter = 0.49283361243021795
 ```
 
-Write products and powers explicitly (`k_1*X`, `X**2`). The supplied Galileon models use the [rescaled Hubble function](theory.md#initial-conditions-and-rescaling) $U=E/E_{\mathrm{dS}}$, so `Hubble0` need not be one; the exporter divides by it before writing $E$. With `set_all_to_one = False`, `M_` entries are read in the template's order (`M_pG4`, `M_KG4`, `M_G3s`, `M_sG4`, `M_G3G4`, `M_Ks`, `M_gp`) as strings; validate this less-tested path before relying on it.
+Write products and powers explicitly (`k_1*X`, `X**2`). The supplied Galileon models use the [rescaled Hubble function](theory.md#initial-conditions-and-rescaling-symmetries) $U=E/E_{\mathrm{dS}}$, so `Hubble0` need not be one; the exporter divides by it before writing $E$. With `set_all_to_one = False`, `M_` entries are read in the template's order (`M_pG4`, `M_KG4`, `M_G3s`, `M_sG4`, `M_G3G4`, `M_Ks`, `M_gp`) as strings; validate this less-tested path before relying on it.
 
 ## Closure
 
