@@ -4,6 +4,8 @@ The [generator](repo:HiCOLA/Frontend/generate_simulation_input.py) reads a theor
 
 ## Theory file
 
+The theory file defines the model: the Horndeski functions $K$, $G_3$ and $G_4$ of the field $\phi$ and its kinetic term $X$, the constants they use, and the present-day values the background starts from. Its keys are:
+
 | Key | Purpose |
 | --- | --- |
 | `model_name`, `output_directory` | Output filename prefix and destination (relative to the working directory). |
@@ -13,6 +15,8 @@ The [generator](repo:HiCOLA/Frontend/generate_simulation_input.py) reads a theor
 | `Hubble0`, `phiprime0` | Present-day initial values in the model's normalisation. |
 | `set_all_to_one` | Set all seven [mass ratios](theory.md#dimensions-and-mass-ratios) to one. |
 | `closure_guess_value` | Starting guess for the closure unknown. |
+
+For example, the cubic Galileon in the complete example has $K=k_1X$, $G_3=g_{31}X$ and $G_4=1/2$. Each constant is declared with a `*_symbol` key and given its value by the `*_parameter` key in the same position:
 
 ```ini
 K = k_1*X
@@ -31,6 +35,8 @@ Write products and powers explicitly (`k_1*X`, `X**2`). The supplied Galileon mo
 `use_constraint_eq_on_odeint_variables = True` solves for an initial value selected by `which_odeint_par`; `False` solves for model parameter `which_Horndeski_par` (zero-based). Use `which_odeint_par = 1` (`phiprime0`): index `0` fails on an undefined variable, and indices `2` and `3` fail because only two initial values are stored. The printed closure result is the solved value; a value printed earlier may be the guess.
 
 ## Numerical and cosmology file
+
+The numerical and cosmology file sets the background cosmology the model is solved in and how the solver samples it: the Hubble constant and densities, the redshift range and number of points, and solver switches. Its keys are:
 
 | Key | Purpose |
 | --- | --- |
