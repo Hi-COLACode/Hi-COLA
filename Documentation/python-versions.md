@@ -8,7 +8,6 @@ CI tests every version listed in `python-versions` in `.github/actions/each-pyth
 | --- | --- |
 | `.github/actions/each-python/action.yml` | `python-versions` |
 | `README.md` | Python version badge |
-| `Documentation/development.md` | Python version badge |
 
 Before adding a version, check that the dependencies publish wheels for it on Linux, macOS, and Windows; the wheel checks do not build dependencies from source.
 

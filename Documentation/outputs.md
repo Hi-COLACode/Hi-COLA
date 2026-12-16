@@ -44,6 +44,6 @@ This does not show the solution is physically correct; compare with independent 
 
 Columns 6 to 8 describe the neutrinos in different ways and can usually be ignored. With `cosmology_OmegaMNu = 0.0`, column 7 is zero and columns 6 and 8 are equal. Column 9 is not the scalar's density; total dark energy is $1-\Omega_m-\Omega_r$.
 
-**`gravitymodel_<name>_k<k>.txt`** starts with $a$, $G_{\mathrm{eff}}/G_N$, $D_1$, and a neutrino growth term at that $k$; later columns depend on the mode, so read [GravityModel::output](repo:HiCOLA/FML/COLASolver/src/GravityModel.h).
+**`gravitymodel_<name>_k<k>.txt`** has one row per scale factor at that $k$. Its header names the columns: $a$, $G_{\mathrm{eff}}/G_N$, $G_{G_4}/G_N$, the growth factors $D_1$, $D_1$ for massive neutrinos, $D_2$, $D_{3a}$ and $D_{3b}$, and the LPT source terms. [GravityModel::output](repo:HiCOLA/FML/COLASolver/src/GravityModel.h) writes them.
 
-**`pofk*_z*.txt`** contains $k$ (h/Mpc), $P(k)$, and linear $P(k)$ ($(\mathrm{Mpc}/h)^3$). The header field `ShotnoiseSubtracted` follows `pofk_subtract_shotnoise`, which the template sets to true.
+**`pofk*_z*.txt`** contains $k$ in h/Mpc, then the simulated $P(k)$, the linear-theory $P(k)$ and a non-linear prediction $P_{\mathrm{NL}}(k)$, all in $(\mathrm{Mpc}/h)^3$. `pofk_<name>_cb_z<z>.txt` is for cold dark matter and baryons, and `pofk_<name>_total_z<z>.txt`, written when there are massive neutrinos, is for all matter. The header field `ShotnoiseSubtracted` follows `pofk_subtract_shotnoise`, which the template sets to true.

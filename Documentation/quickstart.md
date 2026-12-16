@@ -25,13 +25,7 @@ The tool takes the expansion and force tables as one argument, joined by a colon
 
 ## 3. Run a simulation
 
-The example runner builds the solver, then runs and plots a small GR and cubic Galileon simulation. It needs the [build dependencies](examples.md#run-the-examples), which the Docker image provides:
-
-```sh
-python examples/small_simulations/run_simulations.py --work example-output --cases gr cubic_galileon
-```
-
-The plots are saved in `example-output/cubic_galileon/plots/`. [Example simulations](examples.md) shows what to expect.
+The example runner builds the solver, then runs and plots small simulations. Run it as shown in [Run the examples](examples.md#run-the-examples), which includes the Docker setup, and add `--cases gr cubic_galileon` for a GR and a cubic Galileon run. The plots are saved in `<work>/cubic_galileon/plots/`, where `<work>` is the folder given to `--work`.
 
 ## 4. Use your own model
 
