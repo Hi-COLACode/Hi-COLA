@@ -38,7 +38,7 @@ Documentation/simulations/
 
    ```sh
    # Matter power spectrum, compared with GR
-   hicola_plot_pofk data --reference data-gr --out figures
+   hicola_plot_pofk "data/pofk_*_z*.txt" --reference "data-gr/pofk_*_z*.txt" --out figures/pofk.png
    ```
 
 4. Edit `index.md`, replacing `NAME`. Refer to figures from `plot.sh` as `/_generated/simulations/NAME/figures/…`, and to finished ones as `figures/…`.

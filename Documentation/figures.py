@@ -61,7 +61,9 @@ def frontend_figure(root, directory):
                         *(str(root / path) for path in FRONTEND_INPUTS)],
                        cwd=work, env=environment, check=True, stdout=subprocess.DEVNULL)
         tables = Path(work) / "Hi-COLA_Output"
-        subprocess.run([sys.executable, "-m", "HiCOLA.Plotting.frontend", str(tables),
+        expansion, = tables.glob("*_expansion.txt")
+        force, = tables.glob("*_force.txt")
+        subprocess.run([sys.executable, "-m", "HiCOLA.Plotting.frontend", f"{expansion}:{force}",
                         "--label", "cubic Galileon example", "--out", work],
                        cwd=work, env=environment, check=True, stdout=subprocess.DEVNULL)
         image = directory / "frontend.png"

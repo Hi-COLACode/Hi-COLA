@@ -17,10 +17,11 @@ The arguments are the theory file and the numerical/cosmology file. The run prin
 ## 2. Plot the tables
 
 ```sh
-hicola_plot_frontend Hi-COLA_Output
+hicola_plot_frontend Hi-COLA_Output/cuGal_f0p2_14dp_WMAP_expansion.txt:Hi-COLA_Output/cuGal_f0p2_14dp_WMAP_force.txt \
+    --out Hi-COLA_Output/plots/frontend.png
 ```
 
-The figure is saved in `Hi-COLA_Output/plots/`.
+The tool takes the expansion and force tables as one argument, joined by a colon. If the run renamed existing files, use the printed paths.
 
 ## 3. Run a simulation
 
