@@ -32,11 +32,33 @@ Start the description with a `##` heading, which also becomes the figure's alt t
 ## Cubic Galileon power spectrum
 
 Cubic Galileon with $f_\phi=0.2$ against GR: $1024^3$ particles in a 1024 Mpc/h box,
-50 time steps, Hi-COLA 2.0.0. The boost reaches 5% at k = 1 h/Mpc by z = 0.
+50 time steps, Hi-COLA `v2.0.0`. The boost reaches 5% at k = 1 h/Mpc by z = 0.
 From [arXiv:2209.01666](https://arxiv.org/abs/2209.01666).
 ```
 
-Make the figure with the [plotting tools](plotting.md). Entries appear in alphabetical order of file name, and a description without a matching `.png` stops the build. Keep simulation inputs and outputs out of the repository.
+Make the figure with the [plotting tools](plotting.md) and [shrink it](#shrink-committed-figures). Entries appear in alphabetical order of file name, and a description without a matching `.png` stops the build. Keep simulation inputs and outputs out of the repository.
+
+## Plotting page figures
+
+The figures on the [plotting pages](plotting.md) come from full-resolution simulations, which CI does not run. `Documentation/images/plotting/make_plots.sbatch` makes them on the cluster where those simulations are stored; run it again when the plotting tools or the simulations change, then [shrink](#shrink-committed-figures) the figures and copy them into `Documentation/images/plotting`.
+
+## Shrink committed figures
+
+Figures committed to the repository, such as gallery entries and the plotting pages' figures in `Documentation/images/plotting`, stay in its history for good, so keep them small. The plotting tools save at 300 dpi, several thousand pixels wide, but the pages show figures under 1000 pixels wide. This command, run in the folder holding the figures, scales each PNG down to 2000 pixels wide and reduces it to 256 colours, which is usually about a third of the size with no visible change:
+
+```sh
+python -c "
+import sys
+from PIL import Image
+for path in sys.argv[1:]:
+    image = Image.open(path).convert('RGB')
+    if image.width > 2000:
+        image = image.resize((2000, round(image.height * 2000 / image.width)), Image.LANCZOS)
+    image.quantize(256).save(path, optimize=True)
+" *.png
+```
+
+It overwrites the files, so run it on copies. Pillow is installed with Matplotlib.
 
 ## Publishing and links
 

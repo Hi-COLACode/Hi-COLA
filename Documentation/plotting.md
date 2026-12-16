@@ -19,6 +19,38 @@ plotting-background
 plotting-growth
 ```
 
+## Example figures
+
+The figures on the tool pages come from cubic Galileon lightcone simulations with $f_\phi = 0.2$, $0.4$, $0.6$, $0.8$ and $1.0$, and a ΛCDM run, made with Hi-COLA `v2.0.0`: a 512 Mpc/h box, $512^3$ particles, a $1536^3$ force mesh and 48 time steps from $z=47$, with Planck cosmology. Each shows the cubic Galileon with $f_\phi = 1.0$ against ΛCDM:
+
+```{figure} images/plotting/frontend-f1p0.png
+:alt: Frontend tables of the cubic Galileon with f_phi = 1.0 against ΛCDM
+:width: 100%
+
+[Frontend tables](plotting-frontend.md)
+```
+
+```{figure} images/plotting/pofk-f1p0.png
+:alt: Power spectrum of the cubic Galileon with f_phi = 1.0 against ΛCDM
+:width: 100%
+
+[Power spectrum](plotting-pofk.md)
+```
+
+```{figure} images/plotting/background-f1p0.png
+:alt: Background of the cubic Galileon with f_phi = 1.0 against ΛCDM
+:width: 100%
+
+[Background](plotting-background.md)
+```
+
+```{figure} images/plotting/growth-f1p0.png
+:alt: Growth of the cubic Galileon with f_phi = 1.0 against ΛCDM
+:width: 100%
+
+[Growth](plotting-growth.md)
+```
+
 ## Options for all tools
 
 These apply to every tool unless they name one.
