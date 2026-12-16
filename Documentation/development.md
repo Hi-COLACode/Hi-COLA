@@ -1,7 +1,9 @@
 # Development
 
 [![Python](https://img.shields.io/badge/python-3.11%E2%80%933.15-blue)](https://github.com/Hi-COLACode/Hi-COLA/blob/Hi-COLA_public/.github/workflows/unit-tests.yml)
-[![Unit tests](https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/unit-tests.yml/badge.svg)](https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/unit-tests.yml)
+[![Unit tests](https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/unit-tests.yml/badge.svg?branch=Hi-COLA_public&event=push)](https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/unit-tests.yml)
+[![Unit tests (macOS)](https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/unit-tests-macos.yml/badge.svg?branch=Hi-COLA_public&event=push)](https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/unit-tests-macos.yml)
+[![Unit tests (Windows)](https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/unit-tests-windows.yml/badge.svg?branch=Hi-COLA_public&event=push)](https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/unit-tests-windows.yml)
 [![Coverage](https://codecov.io/gh/Hi-COLACode/Hi-COLA/branch/Hi-COLA_public/graph/badge.svg)](https://codecov.io/gh/Hi-COLACode/Hi-COLA)
 [![PyPI](https://img.shields.io/pypi/v/hicola-frontend)](https://pypi.org/project/hicola-frontend/)
 [![Conda](https://img.shields.io/conda/vn/conda-forge/hi-cola)](https://anaconda.org/conda-forge/hi-cola)
