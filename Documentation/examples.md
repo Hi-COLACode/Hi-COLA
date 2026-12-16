@@ -9,7 +9,9 @@
 | `kmouflage` | K-mouflage with manufactured tables (demonstrates the backend, not a calibrated model) |
 | `lightcone` | GR lightcone from redshift 0.25 with box replication; the slowest case |
 
+```{warning}
 These runs demonstrate execution, not convergence.
+```
 
 ## Run the examples
 
