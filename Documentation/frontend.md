@@ -32,7 +32,7 @@ Write products and powers explicitly (`k_1*X`, `X**2`). The supplied Galileon mo
 
 ## Closure
 
-`use_constraint_eq_on_odeint_variables = True` solves for an initial value selected by `which_odeint_par`; `False` solves for model parameter `which_Horndeski_par` (zero-based). Use `which_odeint_par = 1` (`phiprime0`): index `0` fails on an undefined variable, and indices `2` and `3` fail because only two initial values are stored. The printed closure result is the solved value; a value printed earlier may be the guess.
+`use_constraint_eq_on_odeint_variables = True` solves for an initial value selected by `which_odeint_par`; `False` solves for model parameter `which_Horndeski_par` (zero-based). The supplied examples use `which_odeint_par = 1` (`phiprime0`). Index `2` is accepted only when the file sets `phi0`; larger indices stop the frontend with an `IndexError`. The printed closure result is the solved value; a value printed earlier may be the guess.
 
 ## Numerical and cosmology file
 
