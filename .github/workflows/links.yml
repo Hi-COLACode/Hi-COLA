@@ -69,6 +69,7 @@ jobs:
           name: documentation-html
           path: checked-documentation
       - name: Check external links with Lychee
+        id: lychee
         uses: lycheeverse/lychee-action@v2
         with:
           lycheeVersion: v0.24.2
@@ -94,3 +95,7 @@ jobs:
           name: documentation-link-report
           path: lychee/report.md
           if-no-files-found: warn
+      # Broken external links do not fail the check; a warning shows them on the run and pull request.
+      - name: Flag broken external links
+        if: steps.lychee.outputs.exit_code != '0'
+        run: echo "::warning title=Broken external links::Lychee found broken external links. See this run's summary or the documentation-link-report artifact."

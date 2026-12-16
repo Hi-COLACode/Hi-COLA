@@ -64,5 +64,4 @@ git push upstream remove-docs:gh_pages
 
 **Restore a version.** Run the **Documentation** workflow from the Actions tab with the release tag selected under **Use workflow from**. It builds the documentation from the tag and archives it again. Do not delete and re-push the tag, which would also start the PyPI release.
 
-
-**Links.** The **Links** workflow checks the built pages with Lychee. Broken local links and anchors fail it. External links in the pages and source files are checked too, but failures only produce the `documentation-link-report`.
+**Links.** The **Links** workflow checks the built pages with Lychee. Broken local links and anchors fail it. External links in the pages and source files are checked too. Broken ones do not fail the check: they add a warning to the run and pull request, and are listed in the run summary and the `documentation-link-report` artifact.
