@@ -1,0 +1,14 @@
+name: Feature or idea
+description: Suggest an improvement, new feature or change
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Please check [existing issues](../issues) first to see if this has already been reported or suggested.
+  - type: textarea
+    id: idea
+    attributes:
+      label: Describe the idea
+      description: What would you like, and what would it help with?
+    validations:
+      required: true
