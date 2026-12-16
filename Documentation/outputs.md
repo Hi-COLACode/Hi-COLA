@@ -28,7 +28,21 @@ This does not show the solution is physically correct; compare with independent 
 
 `output_folder`, `simulation_name`, and `output_redshifts` set where, what, and when. Snapshots use `output_particles` and `output_fileformat` (`GADGET` or `FML`); power spectra, halos, multipoles, and bispectra have their own toggles. Check each file's header.
 
-**`cosmology_<name>.txt`** has nine columns, although its header names six: $a$, $H/H_0$, $d\ln H/d\ln a$, $\Omega_m$, photon radiation, relativistic neutrinos, massive-neutrino approximation, exact neutrino fraction, and a legacy dark-energy column. Columns 7 and 8 are alternative neutrino representations; do not add them. Column 9 is not the scalar's density; total dark energy is $1-\Omega_m-\Omega_r$.
+**`cosmology_<name>.txt`** has nine columns, named in its header:
+
+| Column | Header | Contents |
+| --- | --- | --- |
+| 1 | `a` | Scale factor $a$ |
+| 2 | `H/H0` | $H/H_0$ |
+| 3 | `dlogH/dloga` | $d\ln H/d\ln a$ |
+| 4 | `OmegaM` | Matter density $\Omega_m$ |
+| 5 | `OmegaR` | Photon radiation density |
+| 6 | `OmegaNu` | Neutrino density, treating neutrinos as massless |
+| 7 | `OmegaMNu` | Massive-neutrino density |
+| 8 | `OmegaNu_exact` | Neutrino density, computed exactly |
+| 9 | `OmegaLambda` | Legacy dark-energy column |
+
+Columns 6 to 8 describe the neutrinos in different ways and can usually be ignored. With `cosmology_OmegaMNu = 0.0`, column 7 is zero and columns 6 and 8 are equal. Column 9 is not the scalar's density; total dark energy is $1-\Omega_m-\Omega_r$.
 
 **`gravitymodel_<name>_k<k>.txt`** starts with $a$, $G_{\mathrm{eff}}/G_N$, $D_1$, and a neutrino growth term at that $k$; later columns depend on the mode, so read [GravityModel::output](repo:HiCOLA/FML/COLASolver/src/GravityModel.h).
 
