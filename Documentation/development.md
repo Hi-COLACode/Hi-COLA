@@ -10,6 +10,30 @@
 [![Documentation](https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/documentation.yml/badge.svg)](https://github.com/Hi-COLACode/Hi-COLA/actions/workflows/documentation.yml)
 [![Latest tag](https://img.shields.io/github/v/tag/Hi-COLACode/Hi-COLA?sort=semver&label=latest%20tag)](https://github.com/Hi-COLACode/Hi-COLA/tags)
 
+## Contributing changes
+
+Contribute through a fork and a pull request:
+
+1. [Fork](https://github.com/Hi-COLACode/Hi-COLA/fork) the repository on GitHub, then clone your fork and add the main repository as `upstream`:
+
+   ```sh
+   git clone git@github.com:YOUR-USERNAME/Hi-COLA.git
+   cd Hi-COLA
+   git remote add upstream https://github.com/Hi-COLACode/Hi-COLA.git
+   ```
+
+2. Create a branch from the latest `Hi-COLA_public`:
+
+   ```sh
+   git fetch upstream
+   git switch -c my-change upstream/Hi-COLA_public
+   ```
+
+3. Make the change, run the [tests](#tests), and push the branch to your fork.
+4. Open a pull request from that branch into `Hi-COLA_public` on [Hi-COLACode/Hi-COLA](https://github.com/Hi-COLACode/Hi-COLA/pulls). The checks run on the pull request, and a maintainer reviews it.
+
+Keep each pull request to one change. To bring in later changes from `Hi-COLA_public`, fetch `upstream` again and rebase or merge.
+
 ## Tests
 
 ```sh
