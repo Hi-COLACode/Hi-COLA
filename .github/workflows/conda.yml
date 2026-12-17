@@ -28,6 +28,27 @@ env:
   BUILD_PYTHON: '3.11'
 
 jobs:
+  # Pull requests run macOS jobs only when they change a file listed in
+  # .github/macos-paths.yml; other events always run them.
+  changes:
+    name: Check for macOS-relevant changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      macos: ${{ github.event_name != 'pull_request' || steps.filter.outputs.code == 'true' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dorny/paths-filter@v3
+        id: filter
+        if: github.event_name == 'pull_request'
+        with:
+          filters: .github/macos-paths.yml
+
   sdist:
     name: Build conda source archive
     runs-on: ubuntu-latest
@@ -57,13 +78,14 @@ jobs:
 
   conda-build:
     name: Build native conda package (${{ matrix.os }})
-    needs: sdist
+    needs: [sdist, changes]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # macOS joins the matrix unless a pull request leaves macOS-relevant files unchanged.
+        os: ${{ fromJSON(needs.changes.outputs.macos == 'true' && '["ubuntu-latest", "macos-latest"]' || '["ubuntu-latest"]') }}
     defaults:
       run:
         shell: bash -el {0}

@@ -39,6 +39,8 @@ The **Regression tests** workflow runs the GR, cubic Galileon, and K-mouflage [e
 
 The **Build and publish Python distributions** workflow builds the pip package and checks it on Linux, macOS, and Windows. The conda workflow builds and tests the native package on Linux and macOS; [RELEASING.md](repo:RELEASING.md) covers publishing them.
 
+macOS runners are scarce, so pull requests run the macOS jobs only when they change a file listed in `.github/macos-paths.yml`, such as Python, C++, build or workflow files. Pushes to the default branch, version tags and manual runs always include macOS. To change which files need a macOS check, edit that list.
+
 ## Further pages
 
 ```{toctree}

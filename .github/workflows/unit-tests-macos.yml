@@ -4,6 +4,7 @@ on:
   push:
     branches: [Hi-COLA_public]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,8 +16,31 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Pull requests run macOS jobs only when they change a file listed in
+  # .github/macos-paths.yml; other events always run them.
+  changes:
+    name: Check for macOS-relevant changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      macos: ${{ github.event_name != 'pull_request' || steps.filter.outputs.code == 'true' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dorny/paths-filter@v3
+        id: filter
+        if: github.event_name == 'pull_request'
+        with:
+          filters: .github/macos-paths.yml
+
   tests:
     name: Tests (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.macos == 'true'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:

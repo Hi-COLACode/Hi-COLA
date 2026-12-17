@@ -1,0 +1,14 @@
+# Files whose changes run the macOS jobs on pull requests.
+# Pushes, version tags and manual runs always run the macOS jobs.
+# Read by the changes job in unit-tests-macos.yml, pypi.yml and conda.yml.
+code:
+  - 'HiCOLA/**'
+  - 'tests/**'
+  - 'CMakeLists.txt'
+  - 'pyproject.toml'
+  - 'MANIFEST.in'
+  - '.github/conda/**'
+  - '.github/actions/**'
+  - '.github/scripts/**'
+  - '.github/workflows/**'
+  - '.github/macos-paths.yml'
