@@ -45,6 +45,7 @@ jobs:
       pull-requests: read
     outputs:
       macos: ${{ github.event_name != 'pull_request' || steps.filter.outputs.code == 'true' }}
+      macos_runner: ${{ github.event_name == 'pull_request' && 'macos-15-intel' || 'macos-latest' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -175,10 +176,11 @@ jobs:
 
   # Separate from verify because only PyPI publication waits for macOS.
   verify-macos:
-    name: Verify wheel (macos-latest)
+    name: Verify wheel (${{ needs.changes.outputs.macos_runner }})
     needs: [build, changes]
     if: needs.changes.outputs.macos == 'true'
-    runs-on: macos-latest
+    # Intel on pull requests, arm64 on pushes, tags and manual runs.
+    runs-on: ${{ needs.changes.outputs.macos_runner }}
     timeout-minutes: 45
     steps: *verify-steps
 

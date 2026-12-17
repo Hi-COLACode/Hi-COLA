@@ -39,6 +39,7 @@ jobs:
       pull-requests: read
     outputs:
       macos: ${{ github.event_name != 'pull_request' || steps.filter.outputs.code == 'true' }}
+      macos_runner: ${{ github.event_name == 'pull_request' && 'macos-15-intel' || 'macos-latest' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -84,8 +85,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS joins the matrix unless a pull request leaves macOS-relevant files unchanged.
-        os: ${{ fromJSON(needs.changes.outputs.macos == 'true' && '["ubuntu-latest", "macos-latest"]' || '["ubuntu-latest"]') }}
+        # macOS joins the matrix unless a pull request leaves macOS-relevant files
+        # unchanged: Intel on pull requests, arm64 on pushes, tags and manual runs.
+        os: ${{ fromJSON(needs.changes.outputs.macos == 'true' && format('["ubuntu-latest", "{0}"]', needs.changes.outputs.macos_runner) || '["ubuntu-latest"]') }}
     defaults:
       run:
         shell: bash -el {0}

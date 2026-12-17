@@ -21,8 +21,9 @@ workflow: `unit-tests.yml` (Linux, plus coverage), `unit-tests-macos.yml` and
 `unit-tests-windows.yml`, so runner availability on one platform does not affect the
 status of the others. On pull requests, the macOS jobs in these tests and in the
 pip and conda package workflows run only when the pull request changes a file
-listed in `.github/macos-paths.yml`; pushes, version tags and manual runs always
-run them.
+listed in `.github/macos-paths.yml`, and use Intel runners (`macos-15-intel`),
+which are easier to obtain than arm64 runners. Pushes, version tags and manual
+runs always run them on arm64 (`macos-latest`).
 
 Open `htmlcov/index.html` for uncovered lines and branches. CI publishes a summary
 and uploads HTML/XML reports as `python-coverage`, including
