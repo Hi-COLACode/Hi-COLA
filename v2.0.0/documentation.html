@@ -1,0 +1,676 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Building the documentation &#8212; Hi-COLA latest documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="_static/hicola.css?v=61643ae3" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="_static/documentation_options.js?v=b1def801"></script>
+    <script src="_static/doctools.js?v=9bcbadda"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'documentation';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="_static/release-switcher.js?v=8cb0aa8b"></script>
+    <link rel="icon" href="_static/Hi-COLA-light.png"/>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="Python versions" href="python-versions.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="latest" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/Hi-COLA-light.png" class="logo__image only-light" alt=""/>
+    <img src="_static/Hi-COLA-dark.png" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">Hi-COLA</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="index.html">
+                    Hi-COLA documentation
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Example simulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="simulations/index.html">Simulation gallery</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="frontend.html">Frontend configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="backend.html">Backend configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="outputs.html">Outputs</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="plotting.html">Plotting tools</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="plotting-frontend.html">Frontend tables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plotting-pofk.html">Power spectrum</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plotting-background.html">Background</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plotting-growth.html">Growth</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Background</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="theory.html">Theory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">Citation, licence, and references</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="api/index.html">Python API</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.backend.executable_path.html">HiCOLA.backend.executable_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.backend.is_available.html">HiCOLA.backend.is_available</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.backend.run.html">HiCOLA.backend.run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.declare_symbols.html">HiCOLA.Frontend.expression_builder.declare_symbols</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.K_func.html">HiCOLA.Frontend.expression_builder.K_func</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.G3_func.html">HiCOLA.Frontend.expression_builder.G3_func</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.G4_func.html">HiCOLA.Frontend.expression_builder.G4_func</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.sy.html">HiCOLA.Frontend.expression_builder.sy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.Pde.html">HiCOLA.Frontend.expression_builder.Pde</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.rhode.html">HiCOLA.Frontend.expression_builder.rhode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.omega_phi.html">HiCOLA.Frontend.expression_builder.omega_phi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.EprimeEODERHS.html">HiCOLA.Frontend.expression_builder.EprimeEODERHS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.EprimeEODERHS_safe.html">HiCOLA.Frontend.expression_builder.EprimeEODERHS_safe</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.phiprimeprimeODERHS.html">HiCOLA.Frontend.expression_builder.phiprimeprimeODERHS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.fried_closure.html">HiCOLA.Frontend.expression_builder.fried_closure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.phiprimeprimeODERHS_safe.html">HiCOLA.Frontend.expression_builder.phiprimeprimeODERHS_safe</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.A_func.html">HiCOLA.Frontend.expression_builder.A_func</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.B2_func.html">HiCOLA.Frontend.expression_builder.B2_func</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.theta.html">HiCOLA.Frontend.expression_builder.theta</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.calE.html">HiCOLA.Frontend.expression_builder.calE</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.calP.html">HiCOLA.Frontend.expression_builder.calP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.alpha0.html">HiCOLA.Frontend.expression_builder.alpha0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.alpha1.html">HiCOLA.Frontend.expression_builder.alpha1</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.alpha2.html">HiCOLA.Frontend.expression_builder.alpha2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.beta0.html">HiCOLA.Frontend.expression_builder.beta0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.calB.html">HiCOLA.Frontend.expression_builder.calB</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.calC.html">HiCOLA.Frontend.expression_builder.calC</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.beta_K.html">HiCOLA.Frontend.expression_builder.beta_K</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.coupling_factor_kmou.html">HiCOLA.Frontend.expression_builder.coupling_factor_kmou</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.coupling_factor_kmou_brax.html">HiCOLA.Frontend.expression_builder.coupling_factor_kmou_brax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.screening_kmou.html">HiCOLA.Frontend.expression_builder.screening_kmou</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.coupling_factor.html">HiCOLA.Frontend.expression_builder.coupling_factor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.GG4_over_GN.html">HiCOLA.Frontend.expression_builder.GG4_over_GN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.create_Horndeski.html">HiCOLA.Frontend.expression_builder.create_Horndeski</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.create_kmouflage.html">HiCOLA.Frontend.expression_builder.create_kmouflage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.write_data_screencoupl.html">HiCOLA.Frontend.expression_builder.write_data_screencoupl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.nearest_index.html">HiCOLA.Frontend.numerical_solver.nearest_index</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_H_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_H_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_E_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_E_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_E_LCDM_DE.html">HiCOLA.Frontend.numerical_solver.comp_E_LCDM_DE</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_Omega_r_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_Omega_r_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_Omega_m_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_Omega_m_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_Omega_m.html">HiCOLA.Frontend.numerical_solver.comp_Omega_m</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_Omega_L_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_Omega_L_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_Omega_DE_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_Omega_DE_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_E_prime_E_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_E_prime_E_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_Omega_DE_prime_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_Omega_DE_prime_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_alpha_M_propto_Omega_DE_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_alpha_M_propto_Omega_DE_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_alpha_M_prime_propto_Omega_DE_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_alpha_M_prime_propto_Omega_DE_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.alpha_M_int_propto_Omega_DE_LCDM.html">HiCOLA.Frontend.numerical_solver.alpha_M_int_propto_Omega_DE_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_Meffsq_x2_x1_propto_Omega_DE_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_Meffsq_x2_x1_propto_Omega_DE_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_Omega_r_prime.html">HiCOLA.Frontend.numerical_solver.comp_Omega_r_prime</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_Omega_l_prime.html">HiCOLA.Frontend.numerical_solver.comp_Omega_l_prime</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_Omega_m_prime.html">HiCOLA.Frontend.numerical_solver.comp_Omega_m_prime</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.fried1.html">HiCOLA.Frontend.numerical_solver.fried1</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.fried_RHS_wrapper.html">HiCOLA.Frontend.numerical_solver.fried_RHS_wrapper</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_param_close.html">HiCOLA.Frontend.numerical_solver.comp_param_close</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_primes.html">HiCOLA.Frontend.numerical_solver.comp_primes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.chi_over_delta.html">HiCOLA.Frontend.numerical_solver.chi_over_delta</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.beta_DGP.html">HiCOLA.Frontend.numerical_solver.beta_DGP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.coupling_DGP.html">HiCOLA.Frontend.numerical_solver.coupling_DGP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.chi_over_delta_DGP.html">HiCOLA.Frontend.numerical_solver.chi_over_delta_DGP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.coupling_kmou.html">HiCOLA.Frontend.numerical_solver.coupling_kmou</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.coupling_kmou_brax.html">HiCOLA.Frontend.numerical_solver.coupling_kmou_brax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.coupling_kmou_brax_EinsteinK.html">HiCOLA.Frontend.numerical_solver.coupling_kmou_brax_EinsteinK</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.screening_kmou.html">HiCOLA.Frontend.numerical_solver.screening_kmou</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.run_solver.html">HiCOLA.Frontend.numerical_solver.run_solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_almost_track.html">HiCOLA.Frontend.numerical_solver.comp_almost_track</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_E_dS_max.html">HiCOLA.Frontend.numerical_solver.comp_E_dS_max</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.compute_growthfac_primes.html">HiCOLA.Frontend.numerical_solver.compute_growthfac_primes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.solve_1stgrowth_factor.html">HiCOLA.Frontend.numerical_solver.solve_1stgrowth_factor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.read_parameters.read_in_parameters.html">HiCOLA.Frontend.read_parameters.read_in_parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.read_parameters.read_in_scan_settings.html">HiCOLA.Frontend.read_parameters.read_in_scan_settings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.read_parameters.read_in_scan_parameters.html">HiCOLA.Frontend.read_parameters.read_in_scan_parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.read_parameters.read_scan_result.html">HiCOLA.Frontend.read_parameters.read_scan_result</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.write_data.html">HiCOLA.Utilities.Other.support.write_data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.write_data_coupl.html">HiCOLA.Utilities.Other.support.write_data_coupl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.write_data_screencoupl.html">HiCOLA.Utilities.Other.support.write_data_screencoupl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.write_all_data.html">HiCOLA.Utilities.Other.support.write_all_data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.write_data_flex.html">HiCOLA.Utilities.Other.support.write_data_flex</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.make_scan_array.html">HiCOLA.Utilities.Other.support.make_scan_array</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.generate_scan_array.html">HiCOLA.Utilities.Other.support.generate_scan_array</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.ESS_dS_parameters.html">HiCOLA.Utilities.Other.support.ESS_dS_parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.ESS_seed_to_direct_scanning_values.html">HiCOLA.Utilities.Other.support.ESS_seed_to_direct_scanning_values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.ESS_seed_to_column_scanning_values.html">HiCOLA.Utilities.Other.support.ESS_seed_to_column_scanning_values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.ESS_direct_to_seed.html">HiCOLA.Utilities.Other.support.ESS_direct_to_seed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.ESS_seed_to_direct.html">HiCOLA.Utilities.Other.support.ESS_seed_to_direct</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.renamer.html">HiCOLA.Utilities.Other.support.renamer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.nearest_index.html">HiCOLA.Utilities.Other.support.nearest_index</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.comp_almost_track.html">HiCOLA.Utilities.Other.support.comp_almost_track</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.comp_E_dS_max.html">HiCOLA.Utilities.Other.support.comp_E_dS_max</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.compute_fphi.html">HiCOLA.Utilities.Other.support.compute_fphi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.interpolate_common_domain.html">HiCOLA.Utilities.Other.support.interpolate_common_domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.littleH_to_massH0.html">HiCOLA.Utilities.Other.support.littleH_to_massH0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.EinsteinToJordan.html">HiCOLA.Utilities.Other.support.EinsteinToJordan</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.compute_growth.html">HiCOLA.Utilities.Other.support.compute_growth</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.growth_factor_breakdown.html">HiCOLA.Utilities.Other.support.growth_factor_breakdown</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.import_pofk_by_z.html">HiCOLA.Utilities.Other.support.import_pofk_by_z</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.import_breakdown.html">HiCOLA.Utilities.Other.support.import_breakdown</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.redshift_check.html">HiCOLA.Utilities.Other.support.redshift_check</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.first_instance_cleaner.html">HiCOLA.Utilities.Other.support.first_instance_cleaner</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="versioning.html">Versioning</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Contributing</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="development.html">Development</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="python-versions.html">Python versions</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">Building the documentation</a></li>
+</ul>
+</details></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item"><label class="visually-hidden" for="release-switcher">Documentation version</label>
+<select id="release-switcher" class="form-select" aria-label="Documentation version" hidden></select></div>
+      <div class="sidebar-primary-item"><p class="component-author">&copy; Hi-COLA team</p></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/Hi-COLACode/Hi-COLA" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/Hi-COLACode/Hi-COLA/blob/4e6239b56b6775608327687d0325fab096ef7a91/Documentation/documentation.md?plain=1" target="_blank"
+   class="btn btn-sm btn-source-file-button dropdown-item"
+   title="Show source"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-code"></i>
+  </span>
+<span class="btn__text-container">Show source</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/documentation.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Building the documentation</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#build">Build</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#add-an-image-to-the-gallery">Add an image to the gallery</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plotting-page-figures">Plotting page figures</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shrink-committed-figures">Shrink committed figures</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#publishing-and-links">Publishing and links</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="building-the-documentation">
+<h1>Building the documentation<a class="headerlink" href="#building-the-documentation" title="Link to this heading">#</a></h1>
+<section id="build">
+<h2>Build<a class="headerlink" href="#build" title="Link to this heading">#</a></h2>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements-docs.txt<span class="w"> </span>.
+python<span class="w"> </span>-m<span class="w"> </span>sphinx<span class="w"> </span>-W<span class="w"> </span>--keep-going<span class="w"> </span>-b<span class="w"> </span>html<span class="w"> </span>Documentation<span class="w"> </span>Documentation/_build/html
+</pre></div>
+</div>
+<p>The site uses Sphinx with MyST Markdown; API pages come from NumPy-style docstrings. <code class="docutils literal notranslate"><span class="pre">requirements-docs.txt</span></code> pins the Sphinx packages; the command also installs Hi-COLA and its dependencies from <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>.</p>
+<p><strong>Figures</strong> are generated by <code class="docutils literal notranslate"><span class="pre">Documentation/figures.py</span></code> on every build. The frontend figure needs only Python. The simulation figures need a completed example run passed as <code class="docutils literal notranslate"><span class="pre">DOCS_SIMULATION_WORK</span></code>; otherwise a note replaces them:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>examples/small_simulations/run_simulations.py<span class="w"> </span>--work<span class="w"> </span>/tmp/hicola-examples<span class="w"> </span>--cases<span class="w"> </span>gr<span class="w"> </span>cubic_galileon
+<span class="nv">DOCS_SIMULATION_WORK</span><span class="o">=</span>/tmp/hicola-examples<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>sphinx<span class="w"> </span>-W<span class="w"> </span>--keep-going<span class="w"> </span>-b<span class="w"> </span>html<span class="w"> </span>Documentation<span class="w"> </span>Documentation/_build/html
+</pre></div>
+</div>
+</section>
+<section id="add-an-image-to-the-gallery">
+<h2>Add an image to the gallery<a class="headerlink" href="#add-an-image-to-the-gallery" title="Link to this heading">#</a></h2>
+<p>Each entry in the <a class="reference internal" href="simulations/index.html"><span class="std std-doc">simulation gallery</span></a> is a figure and a short description, saved as two files with the same name in <code class="docutils literal notranslate"><span class="pre">Documentation/simulations/gallery</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Documentation/simulations/gallery/
+├── cubic-galileon-pofk.png   the figure
+└── cubic-galileon-pofk.md    its description
+</pre></div>
+</div>
+<p>Start the description with a <code class="docutils literal notranslate"><span class="pre">##</span></code> heading, which also becomes the figure’s alt text, then say what was simulated (model, box size, particles, time steps, Hi-COLA version) and what the figure shows. If the figure or its results appear in a paper, link the paper’s arXiv page:</p>
+<div class="highlight-md notranslate"><div class="highlight"><pre><span></span><span class="gu">## Cubic Galileon power spectrum</span>
+
+Cubic Galileon with $f_\phi=0.2$ against GR: $1024^3$ particles in a 1024 Mpc/h box,
+50 time steps, Hi-COLA <span class="sb">`v2.0.0`</span>. The boost reaches 5% at k = 1 h/Mpc by z = 0.
+From [<span class="nt">arXiv:2209.01666</span>](<span class="na">https://arxiv.org/abs/2209.01666</span>).
+</pre></div>
+</div>
+<p>Make the figure with the <a class="reference internal" href="plotting.html"><span class="std std-doc">plotting tools</span></a> and <a class="reference internal" href="#shrink-committed-figures">shrink it</a>. Entries appear in alphabetical order of file name, and a description without a matching <code class="docutils literal notranslate"><span class="pre">.png</span></code> stops the build. Keep simulation inputs and outputs out of the repository.</p>
+</section>
+<section id="plotting-page-figures">
+<h2>Plotting page figures<a class="headerlink" href="#plotting-page-figures" title="Link to this heading">#</a></h2>
+<p>The figures on the <a class="reference internal" href="plotting.html"><span class="std std-doc">plotting pages</span></a> come from full-resolution simulations, which CI does not run. <code class="docutils literal notranslate"><span class="pre">Documentation/images/plotting/make_plots.sbatch</span></code> makes them on the cluster where those simulations are stored; run it again when the plotting tools or the simulations change, then <a class="reference internal" href="#shrink-committed-figures">shrink</a> the figures and copy them into <code class="docutils literal notranslate"><span class="pre">Documentation/images/plotting</span></code>.</p>
+</section>
+<section id="shrink-committed-figures">
+<h2>Shrink committed figures<a class="headerlink" href="#shrink-committed-figures" title="Link to this heading">#</a></h2>
+<p>Figures committed to the repository, such as gallery entries and the plotting pages’ figures in <code class="docutils literal notranslate"><span class="pre">Documentation/images/plotting</span></code>, stay in its history for good, so keep them small. The plotting tools save at 300 dpi, several thousand pixels wide, but the pages show figures under 1000 pixels wide. This command, run in the folder holding the figures, scales each PNG down to 2000 pixels wide and reduces it to 256 colours, which is usually about a third of the size with no visible change:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span>
+<span class="s2">import sys</span>
+<span class="s2">from PIL import Image</span>
+<span class="s2">for path in sys.argv[1:]:</span>
+<span class="s2">    image = Image.open(path).convert('RGB')</span>
+<span class="s2">    if image.width &gt; 2000:</span>
+<span class="s2">        image = image.resize((2000, round(image.height * 2000 / image.width)), Image.LANCZOS)</span>
+<span class="s2">    image.quantize(256).save(path, optimize=True)</span>
+<span class="s2">"</span><span class="w"> </span>*.png
+</pre></div>
+</div>
+<p>It overwrites the files, so run it on copies. Pillow is installed with Matplotlib.</p>
+</section>
+<section id="publishing-and-links">
+<h2>Publishing and links<a class="headerlink" href="#publishing-and-links" title="Link to this heading">#</a></h2>
+<p><strong>Publishing.</strong> The <strong>Documentation</strong> workflow publishes the site to GitHub Pages:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Event</p></th>
+<th class="head"><p>Result</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Pull request</p></td>
+<td><p>The site is built and checked, not published.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Push to the default branch</p></td>
+<td><p>The development version, <code class="docutils literal notranslate"><span class="pre">current/</span></code>, is replaced.</p></td>
+</tr>
+<tr class="row-even"><td><p>Pushed <code class="docutils literal notranslate"><span class="pre">vMAJOR.MINOR.PATCH</span></code> tag</p></td>
+<td><p>That release is archived under its tag name and becomes the newest release. Archives are never rebuilt or overwritten.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The site root opens the newest release, or <code class="docutils literal notranslate"><span class="pre">current/</span></code> before the first release. A version selector in the sidebar footer switches between versions, and a banner marks pages that are not the newest release.</p>
+<p>The published site is kept on the <code class="docutils literal notranslate"><span class="pre">gh_pages</span></code> branch, one folder per version. Each deploy replaces the branch with a single commit holding the current site, so the branch stays the size of the site and old versions are kept only as their folders.</p>
+<p><strong>Remove a version.</strong> Delete its folder from the <code class="docutils literal notranslate"><span class="pre">gh_pages</span></code> branch of the upstream repository, then run the <strong>Documentation</strong> workflow from the Actions tab (<strong>Run workflow</strong> on the default branch) to rebuild the version list and redeploy:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>fetch<span class="w"> </span>upstream<span class="w"> </span>gh_pages
+git<span class="w"> </span>switch<span class="w"> </span>-c<span class="w"> </span>remove-docs<span class="w"> </span>upstream/gh_pages
+git<span class="w"> </span>rm<span class="w"> </span>-r<span class="w"> </span>-q<span class="w"> </span>vMAJOR.MINOR.PATCH
+git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Remove the vMAJOR.MINOR.PATCH documentation"</span>
+git<span class="w"> </span>push<span class="w"> </span>upstream<span class="w"> </span>remove-docs:gh_pages
+</pre></div>
+</div>
+<p><strong>Restore a version.</strong> Run the <strong>Documentation</strong> workflow from the Actions tab with the release tag selected under <strong>Use workflow from</strong>. It builds the documentation from the tag and archives it again. Do not delete and re-push the tag, which would also start the PyPI release.</p>
+<p><strong>Links.</strong> The <strong>Links</strong> workflow checks the built pages with Lychee. Broken local links and anchors fail it. External links in the pages and source files are checked too. Broken ones do not fail the check: they add a warning to the run and pull request, and are listed in the run summary and the <code class="docutils literal notranslate"><span class="pre">documentation-link-report</span></code> artifact.</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="python-versions.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Python versions</p>
+      </div>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#build">Build</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#add-an-image-to-the-gallery">Add an image to the gallery</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plotting-page-figures">Plotting page figures</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#shrink-committed-figures">Shrink committed figures</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#publishing-and-links">Publishing and links</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

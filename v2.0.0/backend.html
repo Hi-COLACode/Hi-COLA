@@ -1,0 +1,775 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Backend configuration &#8212; Hi-COLA latest documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="_static/hicola.css?v=61643ae3" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="_static/documentation_options.js?v=b1def801"></script>
+    <script src="_static/doctools.js?v=9bcbadda"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'backend';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="_static/release-switcher.js?v=8cb0aa8b"></script>
+    <link rel="icon" href="_static/Hi-COLA-light.png"/>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Outputs" href="outputs.html" />
+    <link rel="prev" title="Frontend configuration" href="frontend.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="latest" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/Hi-COLA-light.png" class="logo__image only-light" alt=""/>
+    <img src="_static/Hi-COLA-dark.png" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">Hi-COLA</p>
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="index.html">
+                    Hi-COLA documentation
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Example simulations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="simulations/index.html">Simulation gallery</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">User guide</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="frontend.html">Frontend configuration</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Backend configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="outputs.html">Outputs</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="plotting.html">Plotting tools</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="plotting-frontend.html">Frontend tables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plotting-pofk.html">Power spectrum</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plotting-background.html">Background</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plotting-growth.html">Growth</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Background</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="theory.html">Theory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="references.html">Citation, licence, and references</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="api/index.html">Python API</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.backend.executable_path.html">HiCOLA.backend.executable_path</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.backend.is_available.html">HiCOLA.backend.is_available</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.backend.run.html">HiCOLA.backend.run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.declare_symbols.html">HiCOLA.Frontend.expression_builder.declare_symbols</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.K_func.html">HiCOLA.Frontend.expression_builder.K_func</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.G3_func.html">HiCOLA.Frontend.expression_builder.G3_func</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.G4_func.html">HiCOLA.Frontend.expression_builder.G4_func</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.sy.html">HiCOLA.Frontend.expression_builder.sy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.Pde.html">HiCOLA.Frontend.expression_builder.Pde</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.rhode.html">HiCOLA.Frontend.expression_builder.rhode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.omega_phi.html">HiCOLA.Frontend.expression_builder.omega_phi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.EprimeEODERHS.html">HiCOLA.Frontend.expression_builder.EprimeEODERHS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.EprimeEODERHS_safe.html">HiCOLA.Frontend.expression_builder.EprimeEODERHS_safe</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.phiprimeprimeODERHS.html">HiCOLA.Frontend.expression_builder.phiprimeprimeODERHS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.fried_closure.html">HiCOLA.Frontend.expression_builder.fried_closure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.phiprimeprimeODERHS_safe.html">HiCOLA.Frontend.expression_builder.phiprimeprimeODERHS_safe</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.A_func.html">HiCOLA.Frontend.expression_builder.A_func</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.B2_func.html">HiCOLA.Frontend.expression_builder.B2_func</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.theta.html">HiCOLA.Frontend.expression_builder.theta</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.calE.html">HiCOLA.Frontend.expression_builder.calE</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.calP.html">HiCOLA.Frontend.expression_builder.calP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.alpha0.html">HiCOLA.Frontend.expression_builder.alpha0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.alpha1.html">HiCOLA.Frontend.expression_builder.alpha1</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.alpha2.html">HiCOLA.Frontend.expression_builder.alpha2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.beta0.html">HiCOLA.Frontend.expression_builder.beta0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.calB.html">HiCOLA.Frontend.expression_builder.calB</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.calC.html">HiCOLA.Frontend.expression_builder.calC</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.beta_K.html">HiCOLA.Frontend.expression_builder.beta_K</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.coupling_factor_kmou.html">HiCOLA.Frontend.expression_builder.coupling_factor_kmou</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.coupling_factor_kmou_brax.html">HiCOLA.Frontend.expression_builder.coupling_factor_kmou_brax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.screening_kmou.html">HiCOLA.Frontend.expression_builder.screening_kmou</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.coupling_factor.html">HiCOLA.Frontend.expression_builder.coupling_factor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.GG4_over_GN.html">HiCOLA.Frontend.expression_builder.GG4_over_GN</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.create_Horndeski.html">HiCOLA.Frontend.expression_builder.create_Horndeski</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.create_kmouflage.html">HiCOLA.Frontend.expression_builder.create_kmouflage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.expression_builder.write_data_screencoupl.html">HiCOLA.Frontend.expression_builder.write_data_screencoupl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.nearest_index.html">HiCOLA.Frontend.numerical_solver.nearest_index</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_H_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_H_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_E_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_E_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_E_LCDM_DE.html">HiCOLA.Frontend.numerical_solver.comp_E_LCDM_DE</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_Omega_r_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_Omega_r_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_Omega_m_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_Omega_m_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_Omega_m.html">HiCOLA.Frontend.numerical_solver.comp_Omega_m</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_Omega_L_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_Omega_L_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_Omega_DE_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_Omega_DE_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_E_prime_E_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_E_prime_E_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_Omega_DE_prime_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_Omega_DE_prime_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_alpha_M_propto_Omega_DE_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_alpha_M_propto_Omega_DE_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_alpha_M_prime_propto_Omega_DE_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_alpha_M_prime_propto_Omega_DE_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.alpha_M_int_propto_Omega_DE_LCDM.html">HiCOLA.Frontend.numerical_solver.alpha_M_int_propto_Omega_DE_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_Meffsq_x2_x1_propto_Omega_DE_LCDM.html">HiCOLA.Frontend.numerical_solver.comp_Meffsq_x2_x1_propto_Omega_DE_LCDM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_Omega_r_prime.html">HiCOLA.Frontend.numerical_solver.comp_Omega_r_prime</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_Omega_l_prime.html">HiCOLA.Frontend.numerical_solver.comp_Omega_l_prime</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_Omega_m_prime.html">HiCOLA.Frontend.numerical_solver.comp_Omega_m_prime</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.fried1.html">HiCOLA.Frontend.numerical_solver.fried1</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.fried_RHS_wrapper.html">HiCOLA.Frontend.numerical_solver.fried_RHS_wrapper</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_param_close.html">HiCOLA.Frontend.numerical_solver.comp_param_close</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_primes.html">HiCOLA.Frontend.numerical_solver.comp_primes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.chi_over_delta.html">HiCOLA.Frontend.numerical_solver.chi_over_delta</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.beta_DGP.html">HiCOLA.Frontend.numerical_solver.beta_DGP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.coupling_DGP.html">HiCOLA.Frontend.numerical_solver.coupling_DGP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.chi_over_delta_DGP.html">HiCOLA.Frontend.numerical_solver.chi_over_delta_DGP</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.coupling_kmou.html">HiCOLA.Frontend.numerical_solver.coupling_kmou</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.coupling_kmou_brax.html">HiCOLA.Frontend.numerical_solver.coupling_kmou_brax</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.coupling_kmou_brax_EinsteinK.html">HiCOLA.Frontend.numerical_solver.coupling_kmou_brax_EinsteinK</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.screening_kmou.html">HiCOLA.Frontend.numerical_solver.screening_kmou</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.run_solver.html">HiCOLA.Frontend.numerical_solver.run_solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_almost_track.html">HiCOLA.Frontend.numerical_solver.comp_almost_track</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.comp_E_dS_max.html">HiCOLA.Frontend.numerical_solver.comp_E_dS_max</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.compute_growthfac_primes.html">HiCOLA.Frontend.numerical_solver.compute_growthfac_primes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.numerical_solver.solve_1stgrowth_factor.html">HiCOLA.Frontend.numerical_solver.solve_1stgrowth_factor</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.read_parameters.read_in_parameters.html">HiCOLA.Frontend.read_parameters.read_in_parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.read_parameters.read_in_scan_settings.html">HiCOLA.Frontend.read_parameters.read_in_scan_settings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.read_parameters.read_in_scan_parameters.html">HiCOLA.Frontend.read_parameters.read_in_scan_parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Frontend.read_parameters.read_scan_result.html">HiCOLA.Frontend.read_parameters.read_scan_result</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.write_data.html">HiCOLA.Utilities.Other.support.write_data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.write_data_coupl.html">HiCOLA.Utilities.Other.support.write_data_coupl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.write_data_screencoupl.html">HiCOLA.Utilities.Other.support.write_data_screencoupl</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.write_all_data.html">HiCOLA.Utilities.Other.support.write_all_data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.write_data_flex.html">HiCOLA.Utilities.Other.support.write_data_flex</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.make_scan_array.html">HiCOLA.Utilities.Other.support.make_scan_array</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.generate_scan_array.html">HiCOLA.Utilities.Other.support.generate_scan_array</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.ESS_dS_parameters.html">HiCOLA.Utilities.Other.support.ESS_dS_parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.ESS_seed_to_direct_scanning_values.html">HiCOLA.Utilities.Other.support.ESS_seed_to_direct_scanning_values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.ESS_seed_to_column_scanning_values.html">HiCOLA.Utilities.Other.support.ESS_seed_to_column_scanning_values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.ESS_direct_to_seed.html">HiCOLA.Utilities.Other.support.ESS_direct_to_seed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.ESS_seed_to_direct.html">HiCOLA.Utilities.Other.support.ESS_seed_to_direct</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.renamer.html">HiCOLA.Utilities.Other.support.renamer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.nearest_index.html">HiCOLA.Utilities.Other.support.nearest_index</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.comp_almost_track.html">HiCOLA.Utilities.Other.support.comp_almost_track</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.comp_E_dS_max.html">HiCOLA.Utilities.Other.support.comp_E_dS_max</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.compute_fphi.html">HiCOLA.Utilities.Other.support.compute_fphi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.interpolate_common_domain.html">HiCOLA.Utilities.Other.support.interpolate_common_domain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.littleH_to_massH0.html">HiCOLA.Utilities.Other.support.littleH_to_massH0</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.EinsteinToJordan.html">HiCOLA.Utilities.Other.support.EinsteinToJordan</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.compute_growth.html">HiCOLA.Utilities.Other.support.compute_growth</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.growth_factor_breakdown.html">HiCOLA.Utilities.Other.support.growth_factor_breakdown</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.import_pofk_by_z.html">HiCOLA.Utilities.Other.support.import_pofk_by_z</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.import_breakdown.html">HiCOLA.Utilities.Other.support.import_breakdown</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.redshift_check.html">HiCOLA.Utilities.Other.support.redshift_check</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/generated/HiCOLA.Utilities.Other.support.first_instance_cleaner.html">HiCOLA.Utilities.Other.support.first_instance_cleaner</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="versioning.html">Versioning</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Contributing</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="development.html">Development</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="python-versions.html">Python versions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="documentation.html">Building the documentation</a></li>
+</ul>
+</details></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item"><label class="visually-hidden" for="release-switcher">Documentation version</label>
+<select id="release-switcher" class="form-select" aria-label="Documentation version" hidden></select></div>
+      <div class="sidebar-primary-item"><p class="component-author">&copy; Hi-COLA team</p></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-source-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Source repositories">
+    <i class="fab fa-github"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="https://github.com/Hi-COLACode/Hi-COLA" target="_blank"
+   class="btn btn-sm btn-source-repository-button dropdown-item"
+   title="Source repository"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fab fa-github"></i>
+  </span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li><a href="https://github.com/Hi-COLACode/Hi-COLA/blob/4e6239b56b6775608327687d0325fab096ef7a91/Documentation/backend.md?plain=1" target="_blank"
+   class="btn btn-sm btn-source-file-button dropdown-item"
+   title="Show source"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-code"></i>
+  </span>
+<span class="btn__text-container">Show source</span>
+</a>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/backend.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Backend configuration</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inputs">Inputs</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#initial-conditions">Initial conditions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#resolution">Resolution</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#screening">Screening</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-the-simulation">Run the simulation</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="backend-configuration">
+<h1>Backend configuration<a class="headerlink" href="#backend-configuration" title="Link to this heading">#</a></h1>
+<p>The backend runs the N-body simulation. It reads one Lua parameter file that names the frontend tables, the initial matter power spectrum and the output folder, and sets the cosmology, resolution and screening. Copy the <a class="reference external" href="https://github.com/Hi-COLACode/Hi-COLA/blob/4e6239b56b6775608327687d0325fab096ef7a91/HiCOLA/Parameter_files/Backend_parameter_files/Hi-COLA_params.lua">Lua template</a> and edit the copy; it has placeholder paths and production-sized grids. The <a class="reference internal" href="examples.html#run-the-examples"><span class="std std-ref">example simulations</span></a> are smaller, complete alternatives.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><code class="docutils literal notranslate"><span class="pre">all_parameters_must_be_in_file</span> <span class="pre">=</span> <span class="pre">true</span></code> makes every key read for the selected modes mandatory, so keep all of the template’s keys, even ones you do not change.</p>
+</div>
+<section id="inputs">
+<h2>Inputs<a class="headerlink" href="#inputs" title="Link to this heading">#</a></h2>
+<p>These keys select the Hi-COLA background and force model and point the backend at its input and output files:</p>
+<div class="highlight-lua notranslate"><div class="highlight"><pre><span></span><span class="nv">cosmology_model</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"HiCOLA"</span>
+<span class="nv">gravity_model</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"HiCOLA"</span>
+<span class="nv">HiCOLA_expansion_filename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/path/model_cosmology_expansion.txt"</span>
+<span class="nv">HiCOLA_preforce_filename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/path/model_cosmology_force.txt"</span>
+<span class="nv">ic_input_filename</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/path/matterpower.dat"</span>
+<span class="nv">output_folder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/path/run-output"</span>
+</pre></div>
+</div>
+<p>The two <code class="docutils literal notranslate"><span class="pre">HiCOLA_*</span></code> files are the frontend’s expansion and force tables; their first column is the scale factor <span class="math notranslate nohighlight">\(a\)</span>, although the template’s comments call it <code class="docutils literal notranslate"><span class="pre">k</span></code>.</p>
+<p>The backend’s own cosmology settings must describe the same universe as the frontend’s numerical and cosmology file:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Backend key</p></th>
+<th class="head"><p>Frontend key</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cosmology_h</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">h</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cosmology_Omegab</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Omega_b0h2</span></code> divided by <span class="math notranslate nohighlight">\(h^2\)</span></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cosmology_OmegaCDM</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Omega_c0h2</span></code> divided by <span class="math notranslate nohighlight">\(h^2\)</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cosmology_TCMB_kelvin</span></code>, <code class="docutils literal notranslate"><span class="pre">cosmology_Neffective</span></code></p></td>
+<td><p>Together set the radiation density, which should match <code class="docutils literal notranslate"><span class="pre">Omega_r0h2</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The shipped frontend example uses WMAP values and the Lua template uses Planck values, so check these whenever you pair the two. Keep <code class="docutils literal notranslate"><span class="pre">cosmology_OmegaMNu</span> <span class="pre">=</span> <span class="pre">0.0</span></code> (no massive neutrinos) and <code class="docutils literal notranslate"><span class="pre">cosmology_OmegaK</span> <span class="pre">=</span> <span class="pre">0.0</span></code> (no curvature). The backend has no dark-energy key: it sets the dark-energy density to whatever remains, <span class="math notranslate nohighlight">\(1-\Omega_{m0}-\Omega_{r0}-\Omega_{K0}\)</span>.</p>
+</section>
+<section id="initial-conditions">
+<h2>Initial conditions<a class="headerlink" href="#initial-conditions" title="Link to this heading">#</a></h2>
+<p>The simulation starts from a matter power spectrum, which sets how much structure there is on each scale at the starting redshift. With <code class="docutils literal notranslate"><span class="pre">ic_type_of_input</span> <span class="pre">=</span> <span class="pre">&quot;powerspectrum&quot;</span></code>, the input file has one header line, then <span class="math notranslate nohighlight">\(k\)</span> in h/Mpc and <span class="math notranslate nohighlight">\(P(k)\)</span> in <span class="math notranslate nohighlight">\((\mathrm{Mpc}/h)^3\)</span> at redshift <code class="docutils literal notranslate"><span class="pre">ic_input_redshift</span></code>. The backend rescales it to the starting redshift <code class="docutils literal notranslate"><span class="pre">ic_initial_redshift</span></code> with its growth factor,</p>
+<div class="math notranslate nohighlight">
+\[
+P_{\mathrm{ini}}(k)=\left[\frac{D_1(k,a_{\mathrm{ini}})}{D_1(k,a_{\mathrm{input}})}\right]^2P_{\mathrm{input}}(k),
+\]</div>
+<p>using GR growth if <code class="docutils literal notranslate"><span class="pre">ic_use_gravity_model_GR</span> <span class="pre">=</span> <span class="pre">true</span></code>. <code class="docutils literal notranslate"><span class="pre">ic_sigma8_normalization</span></code> can also renormalise it.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Set <code class="docutils literal notranslate"><span class="pre">ic_input_redshift</span></code> to the redshift the file actually describes; otherwise the spectrum is rescaled from the wrong epoch.</p>
+</div>
+<p>Ideally the input is a linear spectrum computed for the same theory by an Einstein–Boltzmann code. Otherwise, a ΛCDM spectrum can be rescaled with the modified-gravity growth factor, <span class="math notranslate nohighlight">\(P^{\mathrm{MG}}(k,z_{\mathrm{ini}})=[D_1^{\mathrm{MG}}(k,z_{\mathrm{ini}})/D_1^{\Lambda\mathrm{CDM}}(k,z_{\mathrm{target}})]^2P^{\Lambda\mathrm{CDM}}(k,z_{\mathrm{target}})\)</span>, provided the two growth factors agree at early times. Transfer-function inputs (<code class="docutils literal notranslate"><span class="pre">transferfunction</span></code>, <code class="docutils literal notranslate"><span class="pre">transferinfofile</span></code>) are shown in the <a class="reference external" href="https://github.com/Hi-COLACode/Hi-COLA/blob/4e6239b56b6775608327687d0325fab096ef7a91/HiCOLA/FML/COLASolver/examples/example_run_different_input">solver examples</a>.</p>
+<p>To start from particles saved by another simulation instead of generating them, give a snapshot in the GADGET format (a standard N-body file format): set <code class="docutils literal notranslate"><span class="pre">ic_random_field_type</span> <span class="pre">=</span> <span class="pre">&quot;read_particles&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">ic_reconstruct_gadgetfilepath</span></code> to the file prefix (usually ending <code class="docutils literal notranslate"><span class="pre">/gadget</span></code>). The initial displacement fields are then reconstructed from the particles using <code class="docutils literal notranslate"><span class="pre">ic_reconstruct_assigment_method</span></code> (spelled so in the code), <code class="docutils literal notranslate"><span class="pre">ic_reconstruct_interlacing</span></code>, and <code class="docutils literal notranslate"><span class="pre">ic_reconstruct_smoothing_filter</span></code>; set <code class="docutils literal notranslate"><span class="pre">ic_nmesh</span></code> to the particle grid size.</p>
+<p>Random initial conditions are reproducible from <code class="docutils literal notranslate"><span class="pre">ic_random_seed</span></code> and <code class="docutils literal notranslate"><span class="pre">ic_random_generator</span></code>; record both. Two runs with the same seed differ only in the physics, which is what you want when comparing a model with GR.</p>
+<div class="admonition hint">
+<p class="admonition-title">Hint</p>
+<p>To reduce random scatter in a power spectrum, run a <strong>fixed-and-paired</strong> pair: keep the seed, set <code class="docutils literal notranslate"><span class="pre">ic_fix_amplitude</span> <span class="pre">=</span> <span class="pre">true</span></code>, run once with <code class="docutils literal notranslate"><span class="pre">ic_reverse_phases</span> <span class="pre">=</span> <span class="pre">false</span></code> and once with <code class="docutils literal notranslate"><span class="pre">true</span></code>, and average the two spectra. This lowers the scatter of the mean, but the pair cannot be used to estimate the spread you would see between independent random runs.</p>
+</div>
+</section>
+<section id="resolution">
+<h2>Resolution<a class="headerlink" href="#resolution" title="Link to this heading">#</a></h2>
+<p>These settings decide the volume simulated and the smallest scales it resolves. The production values below are starting points from the cited <a class="reference internal" href="references.html#cola-growth-and-simulation-choices"><span class="std std-ref">COLA accuracy study</span></a>, not optimal values:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Setting</p></th>
+<th class="head"><p>Production example</p></th>
+<th class="head"><p>Meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">simulation_boxsize</span></code></p></td>
+<td><p>512 or 1024</p></td>
+<td><p>Side of the simulated cube in Mpc/h.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">particle_Npart_1D</span></code></p></td>
+<td><p>512 or 1024</p></td>
+<td><p>Particles along each side; the total is its cube.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">force_nmesh</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">3</span> <span class="pre">*</span> <span class="pre">particle_Npart_1D</span></code></p></td>
+<td><p>Grid cells per side for the force calculation: three per particle spacing.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">timestep_nsteps</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">{50}</span></code></p></td>
+<td><p>Number of time steps, with <code class="docutils literal notranslate"><span class="pre">timestep_scalefactor_spacing</span> <span class="pre">=</span> <span class="pre">&quot;linear&quot;</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Each particle stands for a mass of</p>
+<div class="math notranslate nohighlight">
+\[
+m_{\mathrm{part}}\simeq8.325\times10^{10}
+\left(\frac{\Omega_{m0}}{0.3}\right)\left(\frac{L}{1000\,h^{-1}\mathrm{Mpc}}\right)^3
+\left(\frac{1000}{N_{\mathrm{1D}}}\right)^3h^{-1}M_\odot .
+\]</div>
+<p>The box size limits the largest scales. The smallest reliable scales are limited by the number of time steps, the force cell size <span class="math notranslate nohighlight">\(L/N_{\mathrm{force}}\)</span>, the number of particles, and the approximations used for screening. Memory grows with the cube of the mesh and particle counts.</p>
+<div class="admonition hint">
+<p class="admonition-title">Hint</p>
+<p>To find the range of <span class="math notranslate nohighlight">\(k\)</span> you can trust, repeat a run with more particles, a finer force mesh or more time steps, and compare the power spectra. When comparing a model with GR, keep the seed, normalisation, box, meshes and output redshifts identical in both runs.</p>
+</div>
+</section>
+<section id="screening">
+<h2>Screening<a class="headerlink" href="#screening" title="Link to this heading">#</a></h2>
+<p>Screening hides the extra force from modified gravity in dense regions, so the model still passes Solar System tests. <code class="docutils literal notranslate"><span class="pre">gravity_model_screening</span> <span class="pre">=</span> <span class="pre">true</span></code> turns on Hi-COLA’s approximate screening, described on <a class="reference internal" href="theory.html#modified-forces-and-expansion-in-hi-cola"><span class="std std-ref">the theory page</span></a>; <code class="docutils literal notranslate"><span class="pre">false</span></code> applies the unscreened (linear) extra force everywhere. It is tuned by <code class="docutils literal notranslate"><span class="pre">gravity_model_HiCOLA_smoothing_filter</span></code>, <code class="docutils literal notranslate"><span class="pre">gravity_model_HiCOLA_smoothing_scale_over_boxsize</span></code>, <code class="docutils literal notranslate"><span class="pre">gravity_model_screening_enforce_largescale_linear</span></code>, and <code class="docutils literal notranslate"><span class="pre">gravity_model_screening_linear_scale_hmpc</span></code> (in h/Mpc).</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The screening approximation is calibrated per theory. Check it for each new theory, using the settings from that theory’s <a class="reference internal" href="references.html#hi-cola-applications-and-validation"><span class="std std-ref">validation paper</span></a> where one exists.</p>
+</div>
+<p>The solver also supports other <code class="docutils literal notranslate"><span class="pre">gravity_model</span></code> values, each with its own screening settings in the template. All of them use <code class="docutils literal notranslate"><span class="pre">gravity_model_screening</span></code>, <code class="docutils literal notranslate"><span class="pre">gravity_model_screening_enforce_largescale_linear</span></code> and <code class="docutils literal notranslate"><span class="pre">gravity_model_screening_linear_scale_hmpc</span></code> as above:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">gravity_model</span></code></p></th>
+<th class="head"><p>Model</p></th>
+<th class="head"><p>Screening settings</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;HiCOLA&quot;</span></code></p></td>
+<td><p>Horndeski theory from the frontend tables</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gravity_model_HiCOLA_smoothing_filter</span></code>, <code class="docutils literal notranslate"><span class="pre">gravity_model_HiCOLA_smoothing_scale_over_boxsize</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;Geff&quot;</span></code></p></td>
+<td><p>Effective gravitational constant <span class="math notranslate nohighlight">\(G_{\mathrm{eff}}(a)/G\)</span> read from a file</p></td>
+<td><p>None; the extra force is linear</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;mbeta&quot;</span></code></p></td>
+<td><p>Scalar field with mass <span class="math notranslate nohighlight">\(m(a)\)</span> and coupling <span class="math notranslate nohighlight">\(\beta(a)\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gravity_model_screening_efficiency</span></code> scales the amount of screening</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;f(R)&quot;</span></code></p></td>
+<td><p>Hu–Sawicky <span class="math notranslate nohighlight">\(f(R)\)</span></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gravity_model_screening_efficiency</span></code>; <code class="docutils literal notranslate"><span class="pre">gravity_model_fofr_exact_solution</span> <span class="pre">=</span> <span class="pre">true</span></code> solves the full equation instead (slow, for testing)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;Symmetron&quot;</span></code></p></td>
+<td><p>Symmetron</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gravity_model_screening_efficiency</span></code>; <code class="docutils literal notranslate"><span class="pre">gravity_model_symmetron_exact_solution</span> <span class="pre">=</span> <span class="pre">true</span></code> solves the full equation instead</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;DGP&quot;</span></code></p></td>
+<td><p>DGP braneworld</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gravity_model_dgp_smoothing_filter</span></code>, <code class="docutils literal notranslate"><span class="pre">gravity_model_dgp_smoothing_scale_over_boxsize</span></code>; <code class="docutils literal notranslate"><span class="pre">gravity_model_dgp_exact_solution</span> <span class="pre">=</span> <span class="pre">true</span></code> solves the full equation instead</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;kmouflage&quot;</span></code></p></td>
+<td><p>K-mouflage, from three-column force tables</p></td>
+<td><p>The screening settings from its <a class="reference internal" href="references.html#hi-cola-applications-and-validation"><span class="std std-ref">paper</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;GR&quot;</span></code></p></td>
+<td><p>General relativity</p></td>
+<td><p>None</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The exact solutions use a multigrid solver controlled by the <code class="docutils literal notranslate"><span class="pre">multigrid_*</span></code> keys.</p>
+<p>Other settings are described in the <a class="reference external" href="https://github.com/Hi-COLACode/Hi-COLA/blob/4e6239b56b6775608327687d0325fab096ef7a91/HiCOLA/FML/COLASolver/README.md">solver README</a>.</p>
+</section>
+<section id="run-the-simulation">
+<h2>Run the simulation<a class="headerlink" href="#run-the-simulation" title="Link to this heading">#</a></h2>
+<p>For a first check, reduce <code class="docutils literal notranslate"><span class="pre">particle_Npart_1D</span></code> to 16, the meshes to 32 and <code class="docutils literal notranslate"><span class="pre">timestep_nsteps</span></code> to <code class="docutils literal notranslate"><span class="pre">{5}</span></code>, and set <code class="docutils literal notranslate"><span class="pre">output_particles</span> <span class="pre">=</span> <span class="pre">false</span></code>. Create the output folder, then run the solver with MPI:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>mpiexec<span class="w"> </span>-n<span class="w"> </span><span class="m">2</span><span class="w"> </span>HiCOLA/FML/COLASolver/nbody<span class="w"> </span>run.lua<span class="w"> </span>&gt;<span class="w"> </span>run.log<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span>
+</pre></div>
+</div>
+<p>With the conda package or a native build, the solver can also be run from Python:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">HiCOLA</span><span class="w"> </span><span class="kn">import</span> <span class="n">backend</span>
+<span class="n">backend</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="s2">"run.lua"</span><span class="p">,</span> <span class="n">cwd</span><span class="o">=</span><span class="s2">"/path/to/simulation"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Relative Lua paths resolve from <code class="docutils literal notranslate"><span class="pre">cwd</span></code>. A failed run raises <code class="docutils literal notranslate"><span class="pre">subprocess.CalledProcessError</span></code>; <code class="docutils literal notranslate"><span class="pre">capture_output</span></code> and <code class="docutils literal notranslate"><span class="pre">timeout</span></code> are passed to <code class="docutils literal notranslate"><span class="pre">subprocess.run</span></code>. <code class="docutils literal notranslate"><span class="pre">backend.run</span></code> starts a single process; to use an MPI Makefile build, set <code class="docutils literal notranslate"><span class="pre">HICOLA_BACKEND_EXECUTABLE</span></code> and launch with <code class="docutils literal notranslate"><span class="pre">mpiexec</span></code> yourself. For ΛCDM and w0waCDM runs, the solver can also output a reference non-linear power spectrum from EuclidEmulator2, a fast emulator trained on simulations. It needs the file <code class="docutils literal notranslate"><span class="pre">EuclidEmulator2.dat</span></code>: the conda package and CMake build install it automatically, and a Makefile build reads it from the FML source folder, so keep that folder in place.</p>
+<p>Check the exit status and <code class="docutils literal notranslate"><span class="pre">run.log</span></code>, then the <a class="reference internal" href="outputs.html"><span class="std std-doc">outputs</span></a>. Save particles (<code class="docutils literal notranslate"><span class="pre">output_particles</span> <span class="pre">=</span> <span class="pre">true</span></code>, <code class="docutils literal notranslate"><span class="pre">output_redshifts</span></code>, <code class="docutils literal notranslate"><span class="pre">output_fileformat</span></code>) only when you need them later, for example to reuse exact initial conditions or build an external halo catalogue.</p>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="frontend.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Frontend configuration</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="outputs.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Outputs</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inputs">Inputs</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#initial-conditions">Initial conditions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#resolution">Resolution</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#screening">Screening</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-the-simulation">Run the simulation</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
