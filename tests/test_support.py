@@ -22,6 +22,17 @@ class SupportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             s.generate_scan_array(config,'q')
 
+    def test_import_pofk_by_z(self):
+        # Columns are separated by runs of spaces, which the reader splits on.
+        with tempfile.TemporaryDirectory() as directory:
+            for redshift,scale in (('0.000',1.),('1.000',2.)):
+                Path(directory,f'pofk_run_cb_z{redshift}.txt').write_text(
+                    f'# k  P(k)  Plin(k)\n0.1    {10*scale}   {9*scale}\n0.2  {5*scale}      {4*scale}\n')
+            data = s.import_pofk_by_z(directory)
+        self.assertEqual(sorted(data.columns.levels[0]),[0.,1.])
+        np.testing.assert_allclose(data[1.]['pofk'].to_numpy(),[20.,10.])
+        np.testing.assert_allclose(data[0.]['pofklin'].to_numpy(),[9.,4.])
+
     def test_nearest_index(self):
         for arr in ([1.,3.,5.],np.array([1.,3.,5.])):
             self.assertEqual(s.nearest_index(arr,3.2),1)
