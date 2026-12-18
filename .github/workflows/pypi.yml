@@ -34,6 +34,28 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Pull requests run macOS jobs only when they change a file listed in
+  # .github/macos-paths.yml; other events always run them.
+  changes:
+    name: Check for macOS-relevant changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      macos: ${{ github.event_name != 'pull_request' || steps.filter.outputs.code == 'true' }}
+      macos_runner: ${{ github.event_name == 'pull_request' && 'macos-15-intel' || 'macos-latest' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dorny/paths-filter@v3
+        id: filter
+        if: github.event_name == 'pull_request'
+        with:
+          filters: .github/macos-paths.yml
+
   build:
     name: Build wheel and source archive
     if: >-
@@ -154,9 +176,11 @@ jobs:
 
   # Separate from verify because only PyPI publication waits for macOS.
   verify-macos:
-    name: Verify wheel (macos-latest)
-    needs: build
-    runs-on: macos-latest
+    name: Verify wheel (${{ needs.changes.outputs.macos_runner }})
+    needs: [build, changes]
+    if: needs.changes.outputs.macos == 'true'
+    # Intel on pull requests, arm64 on pushes, tags and manual runs.
+    runs-on: ${{ needs.changes.outputs.macos_runner }}
     timeout-minutes: 45
     steps: *verify-steps
 

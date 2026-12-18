@@ -1,0 +1,66 @@
+name: Unit tests (macOS)
+
+on:
+  push:
+    branches: [Hi-COLA_public]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels that pull request's earlier run.
+# Other pull requests and pushes to Hi-COLA_public have their own groups.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Pull requests run macOS jobs only when they change a file listed in
+  # .github/macos-paths.yml; other events always run them.
+  changes:
+    name: Check for macOS-relevant changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      macos: ${{ github.event_name != 'pull_request' || steps.filter.outputs.code == 'true' }}
+      macos_runner: ${{ github.event_name == 'pull_request' && 'macos-15-intel' || 'macos-latest' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dorny/paths-filter@v3
+        id: filter
+        if: github.event_name == 'pull_request'
+        with:
+          filters: .github/macos-paths.yml
+
+  tests:
+    name: Tests (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.macos == 'true'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # Intel runners on pull requests, where arm64 runners are often unavailable;
+        # arm64 on pushes, tags and manual runs.
+        os: ['${{ needs.changes.outputs.macos_runner }}']
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Run unit and command line tests
+        uses: ./.github/actions/each-python
+        with:
+          install: -e .[tests]
+          run: |
+            python -m unittest discover -s tests -v
+            python -m unittest discover -s tests/command_line -v
+
